@@ -214,3 +214,7 @@ The first synthetic resume tests exposed a repeat pilot and incorrect assumption
 Karem reported a generic refusal on the read-only balance command. The original guard rejected any subscription object. Olostep documents SUB_BASE as its no-subscription fallback. This could explain the refusal, though the prior output cannot identify the exact field. The new guard accepts that fallback and reports credit validity, permission and plan separately. It still blocks non-base plans, unrecognized plan objects and invalid balances. All nine offline market tests passed. No provider calls by Codex.
 
 Both operators should pull main and rerun only the balance command first. Confirm the dashboard independently, including promotional credit and auto-refill status. Follow [the pilot guide](docs/market.md) only if checks pass. Do not share private billing data.
+
+### 12 Dec · Karem verified the balance fix at b43fdb5
+
+The local balance read now matches the dashboard. Usage is allowed and the base plan check passed. No research requests were made by the balance command. Credit origin and automatic refill settings are separate manual checks. Next, Karem can run the single pilot after confirming free-only usage and refills off. Keep account totals and raw reports private.
