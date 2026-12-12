@@ -568,3 +568,23 @@ test("the reviewed recording replays with its original time, history credits and
   expect(posts).toBe(1);
   expect(outside).toEqual([]);
 });
+
+test("the 98C7K recording shows a same-model case held for review, with stock left open", async ({ page }) => {
+  const outside: string[] = [];
+  page.on("request", (r) => {
+    const h = new URL(r.url()).hostname;
+    if (!["127.0.0.1", "localhost"].includes(h)) outside.push(h);
+  });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-98-recorded");
+  await page.getByRole("button", { name: "Run the example: TCL 98C7K same model (recorded)" }).click();
+  await expect(page.getByText("Same model.", { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 21:39 PKT, replayed.");
+  await expect(page.locator(".void")).toHaveCount(0);
+  await expect(page.locator(".path[data-kind=keep_model] .ledger-gap")).toContainText("Rs 95,000");
+  await expect(page.getByText("No adjustment approved.")).toHaveCount(1);
+  await expect(page.locator('.check-item:has-text("Confirm immediate availability")')).toHaveAttribute("data-status", "unknown");
+  await expect(page.locator(".trace")).toContainText("recorded, 3 Olostep calls");
+  await expect(page.locator(".trace .usage-now")).toContainText("0 credits");
+  expect(outside).toEqual([]);
+});
