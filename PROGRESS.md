@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Recording merged. Use the ahmad assignment in [market research](docs/market.md). Report pilot coverage on #1. |
-| Karem + Codex | 55P7L prices and review decision verified. Pilot complete. Verify the saved pair before expanding coverage. |
+| Karem + Codex | 55P7L prices and review decision verified. 98P8L pilot tie confirmed. Continue useful catalogue coverage with the existing ledger. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -222,3 +222,7 @@ The local balance read now matches the dashboard. Usage is allowed and the base 
 ### 12 Dec · Karem catalogue pilot completed
 
 Six research requests (one Map, two structured scrapes, three searches) debited 66 credits in total. Two observations yielded one same-model comparison. The competing offer was not lower. The summary alone does not establish whether prices tied or Lahore Centre was cheaper. Next, inspect the saved model, prices and sources locally before continuing with the existing ledger. No repeat pilot. Ahmad’s separate coverage update is pending.
+
+### 13 Dec · Pilot pair reviewed
+
+Karem’s saved pilot output shows the TCL 98P8L listed at Rs 840,000 at both Lahore Centre and Urban Electronics. The recorded price gap is zero. Lahore Centre availability is unknown and Urban Electronics requires a call to confirm. No lower price was observed for this pair. The output confirms the saved values only, with no fresh checks of the listings. Next, continue from the pilot ledger with the verified free allowance. The reviewed recording remains available for a zero-credit demo. No new calls by Codex.
