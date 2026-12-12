@@ -242,3 +242,7 @@ On the feature branch, 26 unit tests, typecheck and production build passed. Bot
 ### 13 Dec · Market intelligence merged in #10
 
 Integrated at 561eec6. The initial desktop scroll regression timed out under software WebGL. Lowering resolution alone was insufficient. Software rasterizers now animate the TV artwork directly. Hardware WebGL retains the 3D showroom. New production build and typecheck passed with 26 unit tests and all 39 browser tests, including the unchanged scroll timeout. No new provider calls. Rehearse on the recording machine before filming. The walkthrough in [docs/demo.md](docs/demo.md) uses saved evidence and does not require a key.
+
+### 13 Dec · Combined demo handoff
+
+[Offline import instructions](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7659639432) posted. Ahmad can share an offers-only export privately with Karem. Select both reports in one dialog. Verify the Local reports label before recording. Use the displayed totals after deduplication. No fresh provider requests or public report uploads required.
