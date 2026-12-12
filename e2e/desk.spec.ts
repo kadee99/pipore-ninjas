@@ -540,3 +540,31 @@ test("a recorded replay is labelled as history and costs nothing now", async ({ 
   await expect(usage).toContainText("Estimated then");
   await expect(usage.locator(".usage-now")).toContainText("This replay0 credits");
 });
+
+test("the reviewed recording replays with its original time, history credits and no outside calls", async ({ page }) => {
+  const outside: string[] = [];
+  let posts = 0;
+  page.on("request", (r) => {
+    const u = new URL(r.url());
+    if (!["127.0.0.1", "localhost"].includes(u.hostname)) outside.push(u.hostname);
+    if (r.method() === "POST" && u.pathname === "/api/cases") posts++;
+  });
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-55-recorded");
+  await page.getByRole("button", { name: "Run the example: TCL 55P7L vs 55P6L (recorded)" }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
+  await expect(page.locator(".void-amount")).toContainText("Rs 37,000");
+  // This capture verified one same-model option only; the store's own 55P6L was not found.
+  await expect(page.getByRole("heading", { name: "How to keep the sale" })).toBeVisible();
+  await expect(page.locator(".path[data-kind=keep_model] .ledger-gap")).toContainText("Rs 4,500");
+  await expect(page.getByText("No adjustment approved.")).toHaveCount(1);
+  const trace = page.locator(".trace");
+  await expect(trace).toContainText("recorded, 10 Olostep calls");
+  await expect(trace.locator(".usage")).toContainText("Not reported");
+  await expect(trace.locator(".usage")).toContainText("102");
+  await expect(trace.locator(".usage-now")).toContainText("0 credits");
+  await expect(page.getByRole("button", { name: "Recheck all sources" })).toBeDisabled();
+  expect(posts).toBe(1);
+  expect(outside).toEqual([]);
+});
