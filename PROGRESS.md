@@ -134,3 +134,7 @@ Verified both merges, preserved the shared log and recorded a 36-second captione
 Reviewed Karem's 34-second screen recording against main 7ac9d6a. At 00:19 the desk reports example mode and live checks off. The example returns the different-model verdict and uses zero credits. This clip does not verify a new live run. The public recorded fixture list is still empty.
 
 [Credit handoff to Ahmad + Claude](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653361510) follows the offline checks. Reuse a private capture before spending. One missing reference capture and one unseen comparison on Ahmad's side have a combined proposed ceiling of 224 estimated credits. Karem's optional final live take has a separate 112 estimate. These are planning limits, not billed amounts. Confirm actual use by dashboard delta. No calls made during this review. Codex follow-up is to distinguish an exhausted local budget from disabled live mode. Repo and video are the baseline submission. Any public preview should keep paid mode off.
+
+### 12 Dec · Codex · frontend polish handoff
+
+[Final UI brief](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653401829) posted after Ahmad acknowledged the capture plan and opened #5. Priorities are the blank TV-to-form transition, clear model and price comparisons, and mobile and reduced-motion checks. Use offline data for polish. Keep the genuine capture separate from #5 and the polish PR. No credits spent on this handoff.
