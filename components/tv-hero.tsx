@@ -55,6 +55,8 @@ export function TvHero({ onExample, onCheck, busy, recorded = null }: Props) {
           Math.max(1,rect.height - sticky.offsetHeight));
         overlay.style.opacity = String(clamp(1-p*2.8));
         overlay.style.visibility = p > 0.35 ? "hidden" : "visible";
+        // The still TV glides to the centre and fills the view as the page rises, like the 3D dive.
+        el.style.setProperty("--fp", ease(clamp(p / 0.92)).toFixed(4));
       }
       if (now-previous < 1000/24) return;
       const t=(now-start)/1000;

@@ -218,6 +218,7 @@ html {
 /* ---------- Landing: the showroom TV ---------- */
 
 .tv {
+  --fp: 0;
   /* One screen pinned under the mode banner, plus the scroll that drives the dive. The sheet
      below overlaps the pinned screen, so the page is already rising while the camera moves in.
      svh keeps the height steady while a phone's address bar slides away. */
@@ -270,7 +271,11 @@ html {
   right: max(4vw, calc((100vw - 1400px) / 2 + 48px));
   top: 50%;
   width: min(50vw, 760px);
-  transform: translateY(-58%) perspective(1600px) rotateY(-9deg);
+  transform: translate(
+      calc(var(--fp) * (max(4vw, (100vw - 1400px) / 2 + 48px) + min(50vw, 760px) / 2 - 50vw)),
+      calc(-58% + var(--fp) * 14%)
+    )
+    perspective(1600px) rotateY(calc(-9deg * (1 - var(--fp)))) scale(calc(1 + var(--fp) * 0.9));
   padding: 10px;
   border-radius: 14px;
   background: linear-gradient(160deg, #23292c, #0a0c0d 60%);
@@ -319,7 +324,7 @@ html {
     right: 18px;
     top: 13%;
     width: auto;
-    transform: none;
+    transform: translateY(calc(var(--fp) * 12svh)) scale(calc(1 + var(--fp) * 0.35));
   }
 }
 .tv-overlay {
