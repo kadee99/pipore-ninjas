@@ -14,7 +14,7 @@ import {appendFileSync,writeFileSync,readFileSync} from 'node:fs';
 global.fetch=async (u,opts)=>{
   if(!u.startsWith('https://api.olostep.com/'))throw Error('outside');
   let credits=+readFileSync('balance','utf8');
-  if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:true});
+  if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:credits>0});
   const b=JSON.parse(opts.body);
   appendFileSync('calls',JSON.stringify(b)+'\\n');
   if(process.env.BAD==='502')return new Response(null,{status:502});
@@ -23,7 +23,7 @@ global.fetch=async (u,opts)=>{
   if(u.endsWith('maps'))return Response.json({urls:['https://fineservicesstore.com/product/tcl-55p7l-qled-tv',
     'https://fineservicesstore.com/product/tcl-tac-18t3-inverter-ac','https://example.org/tcl-55p7l']});
   const url=b.url_to_scrape;
-  const md=url.includes('fineservices')?'# TCL 55P7L QLED TV\\nRs. 158,000\\nIn Stock'
+  const md=process.env.BAD==='stock'?'# TCL 55P7L TV\\nRs. 158,000\\n## Related products\\nIn Stock':url.includes('fineservices')?'# TCL 55P7L QLED TV\\nRs. 158,000\\nIn Stock'
     :url.includes('ledmart')?'# TCL 85C6K Mini QLED\\nRs. 600,000\\nCurrently Out of Stock\\nCall 0300 1234567'
     :url.includes('shophive')?'# TCL 75P79K QLED TV\\nAvailability: Out of stock'
     :'# TCL 55P7L TV\\nRs.161,500\\nSold Out';
@@ -159,4 +159,32 @@ test('refuses while the scanner runs or on another owner checkout', t => {
   writeFileSync(s.p('.local/market/owner'), 'karem');
   assert.match(s.run(['--live', '172']).stderr, /original ahmad scanner checkout/);
   assert.deepEqual(s.calls(), []);
+});
+
+test('related items never establish primary stock', t=>{
+  const s=setup(t);
+  const r=s.run(['--live','3'],{BAD:'stock'});
+  assert.equal(r.status,0,r.stderr);
+  const out=JSON.parse(readFileSync(s.p('.local/market/ahmad-coverage.json'),'utf8'));
+  assert.equal(out.summary.explicitStock,0);
+  assert.equal(out.reads[0].stock,null);
+});
+test('skip identical plain reads discovered after the map', t=>{
+  const s=setup(t);
+  const body={url_to_scrape:'https://fineservicesstore.com/product/tcl-55p7l-qled-tv',formats:['markdown']};
+  const id=process.getBuiltinModule('node:crypto').createHash('sha256').update(JSON.stringify(['scrapes',body])).digest('hex');
+  writeFileSync(s.p('.local/market/requests.jsonl'),JSON.stringify({id})+'\n');
+  assert.equal(s.run(['--live','172']).status,0);
+  assert.ok(!s.calls().some(c=>c.url_to_scrape===body.url_to_scrape));
+});
+test('final debit reconciles at zero even when usage becomes disabled',t=>{
+  const s=setup(t,2);
+  const r=s.run(['--live','2']);
+  assert.equal(r.status,0,r.stderr);
+  assert.equal(s.ledger().at(-1).delta,1);
+});
+test('a higher account balance does not increase the agreed allowance',t=>{
+  const s=setup(t,500);
+  assert.equal(s.run(['--live','173']).status,1);
+  assert.deepEqual(s.calls(),[]);
 });
