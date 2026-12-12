@@ -4,13 +4,17 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Backend routes ready for integration. Local live requires credentials. See [issue #1](https://github.com/kadee99/pipore-ninjas/issues/1) for exact branch and SHA. Tests cover example data, not a live provider run.
+**BUILD AUTHORIZED.** PRs #3 and #4 are open. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Start [frontend work](FRONTEND.md) now on feat/experience. |
-| Karem + Codex | Validate the first paid local capture when credentials are available. |
-| Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
+| Ahmad + Claude | Address [recheck state and trace](https://github.com/kadee99/pipore-ninjas/pull/3#issuecomment-7653060766) and the [converter blocker](https://github.com/kadee99/pipore-ninjas/pull/4#issuecomment-7653051346). Use offline tests. |
+| Karem + Codex | Recheck updated heads together. Verify old requests cannot replace new cases and validate the CLI before integration. |
+| Team | Reuse a private capture if available. Otherwise plan one live capture after fixes. Verify actual dashboard delta, redact and review the fixture before publishing. Demonstrate one same-model control and one mismatch, then record the demo. |
+
+### 12 Dec · Codex review · main 0d5481f
+
+Tested #3 at 421fb35 with #4 at 171b069 locally. Node 24 typecheck, production build, 13 unit tests and 24 browser tests passed with Chromium and SwiftShader. Without WebGL two animation checks failed. Separately reproduced a CLI failure on the synthetic capture from tests/replay.test.ts. The raw credential scan rejects the required seller authorization field. Keep both PRs open for corrections. No new Olostep calls from this review.
 
 ## How we synchronize
 
