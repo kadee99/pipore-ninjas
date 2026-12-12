@@ -49,14 +49,32 @@ function fail(code: SafeError["code"], message: string, status = 400) {
     { status, headers: { "Cache-Control": "no-store" } },
   );
 }
+// Next.js may report req.url as "localhost" even when the browser used 127.0.0.1, so compare
+// the browser's own Host (and Origin, if sent) against loopback names instead of req.url.
+const loopback = (h: string | null) => {
+  if (!h) return false;
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL("http://" + h).hostname);
+  } catch {
+    return false;
+  }
+};
+function sameLoopbackOrigin(origin: string, host: string) {
+  try {
+    const o = new URL(origin);
+    return loopback(o.host) && o.host === host;
+  } catch {
+    return false;
+  }
+}
 function enabled(req: Request) {
   const u = new URL(req.url);
   const host = req.headers.get("host") || u.host;
   const origin = req.headers.get("origin");
   return (
-    ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname) &&
-    host === u.host &&
-    (!origin || origin === u.origin) &&
+    loopback(u.host) &&
+    loopback(host) &&
+    (!origin || sameLoopbackOrigin(origin, host)) &&
     !process.env.VERCEL &&
     process.env.MATCHKARO_LIVE === "1" &&
     !!process.env.OLOSTEP_API_KEY?.trim() &&
