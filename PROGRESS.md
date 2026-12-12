@@ -8,8 +8,8 @@
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Recording merged. Coordinate unseen products and remaining credit allocation on #1. |
-| Karem + Codex | 55P7L prices and review decision verified. Keep the capture private. Use the provider figure for the run. |
+| Ahmad + Claude | Recording merged. Use the ahmad assignment in [market research](docs/market.md). Report pilot coverage on #1. |
+| Karem + Codex | 55P7L prices and review decision verified. Use the karem assignment in [market research](docs/market.md). |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -202,3 +202,9 @@ The three responses reported 21 credits in total. The account-wide dashboard inc
 Resolved the progress log conflict preserving both entries. Verified the three changed code and data files against their Git blobs. Node 24 typecheck, 21 tests, production build and three targeted Chromium tests passed, including the recorded picker and zero external browser requests. The README now separates the earlier two-comparison test from this one-comparison recording. Map failed and an unverified store listing was discarded. The recorded replay has no new credit cost. No live calls in review.
 
 Karem wants both remaining promotional balances used for useful market research. Next, split catalogue coverage by retailer, reconcile actual balances before requests and skip duplicate or unsupported work. No paid top-ups.
+
+### 12 Dec · Local research tool and split assignments · 173a46e
+
+The goal is to use both remaining promotional balances on distinct, useful comparisons. See [docs/market.md](docs/market.md). The separate CLI has a balance check, one 70-credit estimated pilot per checkout, explicit continuation limit, private ledger and independent store baselines. No automatic top-ups. Confirm promotional credits only and auto-refill off before opting in. A shortfall in useful leads or ambiguous billing stops work even if credits remain.
+
+The first synthetic resume tests exposed a repeat pilot and incorrect assumptions about the two retailer counts. Blocked second pilots and tested separate budgets. All four offline market tests and 21 existing unit tests passed. No provider requests from Codex. Real pilot results, coverage and end balances are pending. Keep private reports local. Ahmad and Karem should coordinate via #1 and avoid duplicate cases.
