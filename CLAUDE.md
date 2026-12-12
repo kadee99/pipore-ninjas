@@ -2,11 +2,7 @@
 
 **Before each step** read [PROGRESS.md](PROGRESS.md) from the latest remote main, check recent commits, active branches, PRs, issues and comments, then reconcile any changes from Karem. After each authorized step, append the outcome, evidence and next owner to the shared log and verify the published update. If you cannot write, give Ahmad the entry to relay. See [AGENTS.md](AGENTS.md). The shared log tracks newer interface proposals and the five manual Olostep results.
 
-**Status on 12 December 2026 — planning only.** Karem paused development. Implementation needs a separate go-ahead. Read this file and [the Olostep guide](OLOSTEP.md), then give Ahmad a short briefing. Wait for explicit team approval to start. Until then, do not scaffold, edit, commit, install integrations, consume credits, deploy, contact anyone or post to social media. The proposed name and design can change.
-
-## First response to Ahmad
-
-Summarize the buyer's problem, the two ways to keep the sale, your part of the work and the API assumptions that still need validation. Identify the current branch and commit you read. Flag any conflicting instructions or changes on GitHub. Ask only for decisions that block you. There is no live connection between the two coding assistants. Changes travel through GitHub and the humans.
+**GO — Karem approved the build.** Follow [FRONTEND.md](FRONTEND.md) now. It supersedes the earlier planning restrictions. See [#1](https://github.com/kadee99/pipore-ninjas/issues/1).
 
 ## The decision we want to improve
 
@@ -31,7 +27,7 @@ The 7 and 6 matter. The difference between unlike listings is **37,000**, never 
 
 A useful question for a real salesperson is “When a customer shows you a cheaper link, which detail do you check first, and what would make you trust this recommendation?” Record only permissioned, anonymized feedback.
 
-## Proposed work split after the go-ahead
+## Proposed work split during implementation
 
 | Owner | Responsibilities | Proposed paths |
 | --- | --- | --- |
@@ -39,7 +35,7 @@ A useful question for a real salesperson is “When a customer shows you a cheap
 | Ahmad Dayoub (@dayooubahmad-crypto) + Claude | Salesperson experience, local example data, responsive interface, accessible motion, review and reply flow, UI tests, demo recording | Client, styles, fixtures, browser tests, demo notes |
 | Both | Live challenge, independent source verification, README accuracy and submission check | Agree on shared files before editing |
 
-No framework has been finalized. Use one application in one repo. Agree on runtime, package manager, folder names and response shape before either side scaffolds. Karem creates one base, Ahmad starts from that commit. Suggested branches are `feat/intelligence` and `feat/experience`. Don't copy an unpublished local prototype into main without review.
+Use the committed Next.js scaffold. Use one application in one repo. Agree on runtime, package manager, folder names and response shape before either side scaffolds. Karem creates one base, Ahmad starts from that commit. Suggested branches are `feat/intelligence` and `feat/experience`. Don't copy an unpublished local prototype into main without review.
 
 ### How to keep each other informed
 

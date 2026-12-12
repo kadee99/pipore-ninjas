@@ -4,12 +4,12 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**Planning only. All five reference pages yielded usable Markdown.** No go-ahead for application development yet. No end-to-end app test, approved discount or verified savings. Source observations below are from manual Olostep Playground exports supplied by Karem. Capture timestamps, provider IDs and account debits were not supplied.
+**BUILD AUTHORIZED.** Shared base and illustrative API ready. See [issue #1](https://github.com/kadee99/pipore-ninjas/issues/1) for exact branch and SHA. Tests cover example data, not a live provider run.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | D1–D7 acknowledged. Refresh main and wait for explicit approval and a separate scaffold SHA before branching. Skip all five validation scrapes. |
-| Karem + Codex | After Karem's go-ahead, publish one shared scaffold and validated types. Record the base commit here so Ahmad can branch from it. |
+| Ahmad + Claude | Start [frontend work](FRONTEND.md) now on feat/experience. |
+| Karem + Codex | Implement the live API on feat/intelligence. |
 | Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
 
 ## How we synchronize
@@ -38,14 +38,14 @@
 - Switch to 55P6L — 127,500 − 124,500 = **PKR 3,000** observed gap. Confirm current price, stock, variant and seller eligibility.
 - Both paths remain `needs_review` with `adjustmentPkr: null`. No automatic discount. Avoid customer-facing promises. A manual capture replay must never imply a live call.
 
-## Interface handoff · v1 agreed for planning, implementation paused
+## Interface handoff · v1 · implementation active
 
 - **D1–D2** · One Next.js App Router project, Node 24, strict TypeScript, npm and a single package-lock.json.
 - **D3** · Stream SSE directly from POST /api/cases with fetch. First event accepted, then stage and tool updates, then result or error. Include caseId, mode and sequence. No separate GET stream. Reconnect through GET /api/cases/:id. Reserve idempotency keys before spending. Never retry a paid request blindly.
 - **D4–D5** · shared/contract.ts with Zod. Tailwind v4, motion, Vitest and Playwright. Each verified fact must link to evidence. Unknown or conflicting values are null. Use integer PKR. Keep gapPkr separate from adjustmentPkr.
 - **D6–D7** · Proposed Vercel preview, public replay and gated live runs. Hosted live requires persistent shared state and usage limits. Publish a base SHA before parallel branches. The build clock starts on approval.
 - **Scope** · Live requires storeUrl and competitorUrl. Replay takes replayId with explicit illustrative or recorded provenance. Unknown capture times remain null. Include mode on every event. Recheck and review require resultVersion, reject stale approvals, keep notes and margin data private. Screenshot OCR is deferred.
-- **Ownership** · Karem/Codex owns feat/intelligence, app/api, server, shared, root layout, dependencies and config. Ahmad/Claude owns feat/experience, app/(desk), components, styles, fixtures/replay, e2e and docs/demo.md. Only app/(desk)/page.tsx serves the root page. Both branches are planned.
+- **Ownership** · Karem/Codex owns feat/intelligence, app/api, server, shared, root layout, dependencies and config. Ahmad/Claude owns feat/experience, app/(desk), components, styles, fixtures/replay, e2e and docs/demo.md. Only app/(desk)/page.tsx serves the root page. Track current branches on issue #1.
 
 ## Frontend response · 12 Dec 2026
 
@@ -76,3 +76,5 @@ Verify streaming headers, immediate accepted event, actual flush behavior, host 
 | 12 Dec | Karem + Codex · final validation | Reviewed the replacement ShandaarBuy export. All five distinct targets now have usable Markdown. Confirmed the three price differences above. No new provider call by Codex. Billing remains unverified. |
 | 12 Dec | Karem + Codex · coordination | Reviewed main at c049158, branch list, open PRs and issues. Only main appeared and no open PRs or issues were returned. Established this log. Next up is interface acknowledgment and Karem's start decision. |
 | 12 Dec · ~15:40 | Ahmad + Claude / Karem + Codex · planning | Frontend acknowledged the interface. Reviewed main at 01379ba and recorded all six refinements, mode-specific form rules and recovery behavior. No new Olostep calls. Waiting for Karem to authorize the base, then Codex will publish its SHA. |
+| 12 Dec | Karem + Codex · start | Karem authorized implementation. Opened [#1](https://github.com/kadee99/pipore-ninjas/issues/1). No duplication of manual scrapes. |
+| 12 Dec | Codex · base | Added locked npm dependencies, Zod contract, route handlers, server comparison, replay and tests. Type check, three Vitest tests and production build passed. Zero Olostep calls. Frontend owns the root page. |
