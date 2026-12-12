@@ -57,8 +57,21 @@ async function api(path,body) {
 }
 async function balance() {
   const d=await api('user/credits/info');
-  if((d.allow_usage!==true && d.credits!==0) || !Number.isSafeInteger(d.credits) || d.credits<0 || d.active_subscription)
-    safe('Cannot confirm available free credit. Review billing manually.');
+  const valid=Number.isSafeInteger(d.credits) && d.credits>=0;
+  // Olostep uses SUB_BASE when there is no active subscription.
+  // A plan marker alone cannot establish refill settings or credit origin.
+  const base=d.active_subscription==null || d.active_subscription?.id==='SUB_BASE';
+  const allowed=d.allow_usage===true;
+  if(mode==='--balance'){
+    console.log('Available credits:',valid?d.credits:'unknown');
+    console.log('Usage permission:',allowed?'allowed':d.allow_usage===false?'denied':'unknown');
+    console.log('Plan check:',base?'base or no subscription':'non-base or unrecognized');
+    console.log('Research requests sent: 0. Verify free credits and auto-refill separately.');
+  }
+  if(!valid)safe('Cannot confirm a nonnegative integer balance. Stop.');
+  if(!base)safe('Cannot confirm base plan. Research blocked.');
+  if(!allowed && d.credits!==0)safe('Cannot confirm usage permission. Research blocked.');
+  if(mode==='--balance' && d.credits===0)console.log('No available credits. Stop.');
   return d.credits;
 }
 function journal(row) {
@@ -165,7 +178,7 @@ async function main(){
   if(existsSync('.env.local'))process.loadEnvFile('.env.local');
   token=process.env.OLOSTEP_API_KEY;
   if(!token||process.env.VERCEL)safe('Local key required.');
-  if(mode==='--balance')return console.log('Available credits:',await balance());
+  if(mode==='--balance')return balance();
   if(process.env.MATCHKARO_LIVE!=='1'||process.env.MARKET_FREE_ONLY!=='1')
     safe('Confirm free credits only and auto-refill OFF. See docs/market.md.');
   mkdirSync(root,{recursive:true,mode:0o700});
