@@ -20,7 +20,7 @@ npm start &                          # e2e runs against the local server
 npm run e2e                          # CHROMIUM_PATH=/path/to/chrome if browsers can't be downloaded
 ```
 
-The e2e suite covers 390 px and 1440 px, split-stream decoding, duplicate taps, live hidden when disabled, link validation and cost display, the live trace (ignoring events from other cases), interrupted-stream recovery without a second POST, expired sessions, the evidence drawer, the manager hold, copy-only replies with no prices, and keyboard focus. Live behaviour in e2e uses mocked routes: **no Olostep calls**.
+The e2e suite (21 tests) covers 390 px and 1440 px, the verdict join (≠ / = / ?), the manager summary, failed checks with partial evidence, the social card, split-stream decoding, duplicate taps, live hidden when disabled, link validation and cost display, the live trace (ignoring events from other cases), interrupted-stream recovery without a second POST, expired sessions, the evidence drawer, the manager hold, copy-only replies with no prices, and keyboard focus. Live behaviour in e2e uses mocked routes: **no Olostep calls**.
 
 ## Recording sequence
 
@@ -37,6 +37,10 @@ The e2e suite covers 390 px and 1440 px, split-stream decoding, duplicate taps, 
 - A recorded replay shows "Recorded run from <time>". Don't present it as happening now.
 - Use real credit figures from the trace. Don't round up or invent usage.
 - Don't show keys, terminal env, browser profiles or customer data.
+
+## For the posts (organic reach)
+- Sharing the deployed or repo URL shows the generated social card: the two displays with 55P7L and 55P6L, a "≠" between them, and "Would you match a Rs 37,000 difference?". It is built at `/opengraph-image` from the same segment geometry as the app.
+- "Copy summary for manager" gives an internal plain-text handoff (prices, open checks, sources). It's handy for showing utility in the video, but keep it off the customer reply.
 
 ## Known limits
 - Only TCL TVs, one Lahore Centre product link and the listed retailer domains.

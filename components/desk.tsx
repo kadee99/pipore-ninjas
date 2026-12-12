@@ -10,6 +10,7 @@ import { Reply } from "./reply";
 import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
 import { pkt } from "./format";
+import { announce } from "./summary";
 
 export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
 export type Mode = CaseInput["mode"];
@@ -27,6 +28,7 @@ export function Desk() {
   const [result, setResult] = useState<CaseResult | null>(null);
   const [error, setError] = useState<SafeError | null>(null);
   const [caseId, setCaseId] = useState<string | null>(null);
+  const [hosts, setHosts] = useState<[string | null, string | null]>([null, null]);
   const [drawer, setDrawer] = useState<string[] | "all" | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -102,6 +104,8 @@ export function Desk() {
       pollToken.current++;
       const key = crypto.randomUUID(); // one key per submission; a double tap reuses nothing new
       setRunMode(input.mode);
+      const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
+      setHosts(input.mode === "live" ? [host(input.storeUrl), host(input.competitorUrl)] : [null, null]);
       setPhase("running");
       setEvents([]);
       setResult(null);
@@ -204,10 +208,9 @@ export function Desk() {
           </section>
 
           <div ref={verdictRef} className="verdict-anchor">
-            <Verdict result={result} phase={phase} onEvidence={setDrawer} />
+            <Notice phase={phase} error={error} onReset={reset} />
+            <Verdict result={result} phase={phase} events={events} hosts={hosts} onEvidence={setDrawer} />
           </div>
-
-          <Notice phase={phase} error={error} onReset={reset} />
 
           {result && result.paths.length > 0 && (
             <Paths
@@ -215,6 +218,7 @@ export function Desk() {
               busyAction={busyAction}
               actionError={actionError}
               maxCredits={estimate?.maxCredits ?? null}
+              readOnly={phase !== "done"}
               onHold={hold}
               onRecheck={recheck}
               onEvidence={setDrawer}
@@ -222,6 +226,10 @@ export function Desk() {
           )}
 
           {result && <Reply result={result} />}
+
+          <p className="sr-only" role="status" aria-live="polite">
+            {phase === "running" ? "Checking the two listings." : phase === "done" && result ? announce(result) : ""}
+          </p>
         </main>
 
         <Trace events={events} result={result} phase={phase} mode={shownMode} onEvidence={setDrawer} />

@@ -357,6 +357,7 @@ html {
   color: #8b9497;
 }
 .host {
+  animation: pop 0.28s var(--ease) both;
   flex: none;
   font-size: 12.5px;
   font-weight: 600;
@@ -425,15 +426,31 @@ html {
 
 .codes {
   display: grid;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "ours" "join" "theirs";
+  gap: 6px;
 }
+.code-ours { grid-area: ours; }
+.code-theirs { grid-area: theirs; }
 @media (min-width: 720px) {
-  .codes,
   .details {
     grid-template-columns: 1fr 1fr;
   }
+  /* Captions and bezels share rows through subgrid, so the join sits on the bezels' true centre. */
+  .codes {
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas: none;
+    gap: 0 12px;
+  }
+  .code {
+    display: grid;
+    grid-template-rows: subgrid;
+  }
+  .code-ours { grid-area: 1 / 1 / 3 / 2; }
+  .code-theirs { grid-area: 1 / 3 / 3 / 4; }
 }
-.code figcaption {
+.code-cap {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -446,9 +463,62 @@ html {
 }
 .code .seller {
   color: var(--ink-2);
+  text-align: right;
 }
-.code .seller.muted {
+.code .seller[data-read="started"] {
+  color: var(--ink);
+}
+.code .seller[data-read="failed"] {
+  color: var(--miss-ink);
+}
+
+/* The join between the two displays: ≠, = or ? once the agent has decided. */
+.join {
+  grid-area: join;
+  display: grid;
+  place-items: center;
+  height: 40px;
+}
+@media (min-width: 720px) {
+  .join {
+    grid-area: 2 / 2 / 3 / 3;
+    height: auto;
+    align-self: center;
+  }
+}
+.join span {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--bg);
+  border: 1.5px solid var(--line);
+}
+.join[data-join="different"] span {
+  color: #fff;
+  background: var(--miss);
+  border-color: var(--miss);
+  box-shadow: 0 0 18px rgba(255, 61, 110, 0.55);
+}
+.join[data-join="same"] span {
+  color: #fff;
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.join[data-join="unknown"] span {
   color: var(--unk);
+  border-style: dashed;
+}
+.join:is([data-join="different"], [data-join="same"], [data-join="unknown"]) span {
+  animation: join-in 0.5s var(--ease) both;
+  animation-delay: 0.75s;
+}
+@keyframes join-in {
+  from { transform: scale(0.4); opacity: 0; }
 }
 
 .bezel {
@@ -504,10 +574,18 @@ html {
   stroke-width: 1.6;
   stroke-dasharray: 3.5 3;
 }
+.seg-mark {
+  fill: var(--miss);
+  filter: drop-shadow(0 0 6px rgba(255, 61, 110, 0.7));
+  animation: fade-in 0.5s var(--ease) both;
+  animation-delay: 0.9s;
+}
 .seg-glyph {
   fill: var(--led);
-  font-size: 92px;
-  font-weight: 700;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 128px;
+  font-weight: 640;
+  filter: drop-shadow(0 0 5px rgba(255, 176, 32, 0.6));
 }
 .seg-glyph[data-diff] {
   fill: var(--miss);
@@ -552,6 +630,9 @@ html {
 }
 @keyframes flag {
   to { opacity: 0.35; }
+}
+@keyframes pop {
+  from { transform: scale(0.7); opacity: 0; }
 }
 @keyframes fade-in {
   from { opacity: 0; }
@@ -698,6 +779,7 @@ html {
 /* ---------- Notices ---------- */
 
 .notice {
+  margin-bottom: 32px;
   border-radius: var(--radius-m);
   padding: 18px 20px;
   display: grid;
@@ -899,8 +981,17 @@ html {
   color: var(--miss-ink);
   font-size: 15px;
 }
-.recheck {
+.case-actions {
   margin-top: 22px;
+}
+.copy-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.recheck {
+  margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1041,6 +1132,33 @@ html {
   background: var(--miss);
   border-color: var(--miss);
   color: #fff;
+}
+.meter {
+  display: grid;
+  gap: 8px;
+}
+.meter-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(223, 231, 226, 0.1);
+  overflow: hidden;
+}
+.meter-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--led);
+  box-shadow: 0 0 12px rgba(255, 176, 32, 0.6);
+  transition: width 0.5s var(--ease);
+}
+.meter p {
+  font-size: 13.5px;
+  color: var(--glass-ink-2);
+}
+.meter b {
+  color: var(--glass-ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 .calls {
   display: grid;

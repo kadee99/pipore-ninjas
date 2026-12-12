@@ -37,7 +37,7 @@ export function Notice({ phase, error, onReset }: { phase: Phase; error: SafeErr
       <div className="notice" data-tone="stop" role="alert">
         <p className="notice-head">{error.message}</p>
         {hints[error.code] && <p>{hints[error.code]}</p>}
-        {error.partial && <p>Verified facts gathered before the problem are shown above.</p>}
+        {error.partial && <p>Facts verified before the problem are shown below. Holds and rechecks are off for this check.</p>}
         <button type="button" className="secondary" onClick={onReset}>
           Start over
         </button>

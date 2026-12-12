@@ -34,6 +34,11 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
   const estimated = calls.reduce((n, c) => n + c.creditsEstimated, 0);
   const reportedAll = calls.length > 0 && calls.every((c) => c.creditsReported !== undefined);
   const reported = calls.reduce((n, c) => n + (c.creditsReported ?? 0), 0);
+  const accepted = events.find((e): e is Extract<EventSchema, { type: "accepted" }> => e.type === "accepted");
+  const max = accepted?.estimate.maxCredits ?? 0;
+  const billedFinal = result?.usage.creditsReported ?? null;
+  const used = result ? (billedFinal ?? result.usage.creditsEstimated) : reportedAll ? reported : estimated;
+  const usedIsBilled = result ? billedFinal !== null : reportedAll;
 
   return (
     <aside className="trace" aria-labelledby="trace-title" data-open={open || running || undefined}>
@@ -57,6 +62,24 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
                 </li>
               ))}
             </ol>
+
+            {max > 0 && (
+              <div className="meter">
+                <div
+                  className="meter-bar"
+                  role="meter"
+                  aria-label="Olostep credits for this check"
+                  aria-valuemin={0}
+                  aria-valuemax={max}
+                  aria-valuenow={used}
+                >
+                  <span style={{ width: `${Math.min(100, (used / max) * 100)}%` }} />
+                </div>
+                <p>
+                  <b>{used}</b> of {max} credits {usedIsBilled ? "billed" : "estimated so far"}
+                </p>
+              </div>
+            )}
 
             {calls.length === 0 ? (
               <p className="trace-empty">

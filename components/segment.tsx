@@ -19,7 +19,8 @@ export const segmentsFor = (ch: string): Seg[] | null => {
 };
 
 // Geometry of one character cell, in SVG units.
-const W = 60, H = 108, T = 10, GAP = 1.6;
+export const W = 60, H = 108;
+const T = 10, GAP = 1.6;
 const x0 = T / 2 + 1, x1 = W - T / 2 - 1, y0 = T / 2 + 1, ym = H / 2, y1 = H - T / 2 - 1;
 
 function hex(cx: number, cy: number, len: number, vertical: boolean) {
@@ -31,7 +32,7 @@ function hex(cx: number, cy: number, len: number, vertical: boolean) {
 }
 
 const HL = x1 - x0 - GAP * 2, VL = ym - y0 - GAP * 2;
-const SHAPES: Record<Seg, string> = {
+export const SHAPES: Record<Seg, string> = {
   a: hex(W / 2, y0, HL, false),
   g: hex(W / 2, ym, HL, false),
   d: hex(W / 2, y1, HL, false),
@@ -40,6 +41,32 @@ const SHAPES: Record<Seg, string> = {
   e: hex(x0, (ym + y1) / 2, VL, true),
   c: hex(x1, (ym + y1) / 2, VL, true),
 };
+
+/** Raw SVG markup for a code, used where React can't render (the social card). */
+export function segmentMarkup(code: string, against: string, diffIndexes: number[], colors = { on: "#ffb020", miss: "#ff3d6e", off: "rgba(255,176,32,0.09)" }) {
+  const gap = 14, chars = [...code];
+  const width = chars.length * W + (chars.length - 1) * gap;
+  const cells = chars
+    .map((ch, i) => {
+      const segs = segmentsFor(ch) ?? [];
+      const other = segmentsFor([...against][i] ?? "") ?? [];
+      const diff = diffIndexes.includes(i);
+      const polys = ALL.map((sg) => {
+        const on = segs.includes(sg), there = other.includes(sg);
+        if (diff && on && !there) return `<polygon points="${SHAPES[sg]}" fill="${colors.miss}"/>`;
+        if (diff && !on && there) return `<polygon points="${SHAPES[sg]}" fill="none" stroke="${colors.miss}" stroke-width="1.6" stroke-dasharray="3.5 3"/>`;
+        return `<polygon points="${SHAPES[sg]}" fill="${on ? colors.on : colors.off}"/>`;
+      }).join("");
+      const mark = diff ? `<rect x="6" y="${H + 9}" width="${W - 12}" height="4.5" rx="2.25" fill="${colors.miss}"/>` : "";
+      return `<g transform="translate(${i * (W + gap) + 8} 0)">${mark}${polys}</g>`;
+    })
+    .join("");
+  return {
+    width: width + 12,
+    height: H + 22,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 ${width + 12} ${H + 22}"><g transform="skewX(-7)">${cells}</g></svg>`,
+  };
+}
 
 export type SegmentState = "idle" | "waiting" | "lit";
 
@@ -62,7 +89,7 @@ export function SegmentDisplay({ code, against, diffIndexes = [], state, cells =
     <svg
       className="seg"
       data-state={state}
-      viewBox={`-6 -4 ${width + 12} ${H + 8}`}
+      viewBox={`-6 -4 ${width + 12} ${H + 22}`}
       role="img"
       aria-label={label}
       preserveAspectRatio="xMinYMid meet"
@@ -76,13 +103,14 @@ export function SegmentDisplay({ code, against, diffIndexes = [], state, cells =
           if (!segs) {
             // Characters a seven-segment display cannot show fall back to type, still lit.
             return (
-              <text key={i} x={x + W / 2} y={H * 0.8} textAnchor="middle" className="seg-glyph" data-diff={isDiff || undefined}>
+              <text key={i} x={x + W / 2} y={H - 4} textAnchor="middle" className="seg-glyph" data-diff={isDiff || undefined}>
                 {ch}
               </text>
             );
           }
           return (
             <g key={i} transform={`translate(${x} 0)`} style={{ ["--i" as string]: i }} className="seg-cell" data-diff={isDiff || undefined}>
+              {state === "lit" && isDiff && <rect className="seg-mark" x={6} y={H + 9} width={W - 12} height={4.5} rx={2.25} />}
               {ALL.map((s) => {
                 const on = state === "lit" && code ? segs.includes(s) : false;
                 let kind = on ? "on" : "off";

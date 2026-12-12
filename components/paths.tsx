@@ -3,18 +3,21 @@ import { useState } from "react";
 import type { CaseResult, RecoveryPath, PolicyCheck } from "@/shared/contract";
 import { pkr, pkt } from "./format";
 import { SourceButton } from "./evidence";
+import { managerSummary } from "./summary";
 
 type Props = {
   result: CaseResult;
   busyAction: string | null;
   actionError: string | null;
   maxCredits: number | null;
+  /** True when the check did not finish: evidence stays visible, actions are off. */
+  readOnly?: boolean;
   onHold: (pathId: string) => void;
   onRecheck: () => void;
   onEvidence: (ids: string[]) => void;
 };
 
-export function Paths({ result, busyAction, actionError, maxCredits, onHold, onRecheck, onEvidence }: Props) {
+export function Paths({ result, busyAction, actionError, maxCredits, readOnly = false, onHold, onRecheck, onEvidence }: Props) {
   const live = result.mode === "live";
   return (
     <section className="paths" aria-labelledby="paths-title">
@@ -28,7 +31,7 @@ export function Paths({ result, busyAction, actionError, maxCredits, onHold, onR
 
       <div className="path-list">
         {result.paths.map((path) => (
-          <PathView key={path.id} path={path} result={result} busy={busyAction} onHold={onHold} onEvidence={onEvidence} />
+          <PathView key={path.id} path={path} result={result} busy={readOnly ? "readonly" : busyAction} onHold={onHold} onEvidence={onEvidence} />
         ))}
       </div>
 
@@ -38,7 +41,11 @@ export function Paths({ result, busyAction, actionError, maxCredits, onHold, onR
         </p>
       )}
 
-      <Recheck live={live} busy={busyAction === "recheck"} disabled={!!busyAction} maxCredits={maxCredits} onRecheck={onRecheck} />
+      <div className="case-actions">
+        <CopySummary result={result} />
+      </div>
+
+      <Recheck live={live && !readOnly} busy={busyAction === "recheck"} disabled={!!busyAction} maxCredits={maxCredits} onRecheck={onRecheck} />
     </section>
   );
 }
@@ -213,6 +220,34 @@ function Recheck({
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+function CopySummary({ result }: { result: CaseResult }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  return (
+    <div className="copy-summary">
+      <button
+        type="button"
+        className="secondary"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(managerSummary(result));
+            setState("copied");
+          } catch {
+            setState("failed");
+          }
+          setTimeout(() => setState("idle"), 2400);
+        }}
+      >
+        {state === "copied" ? "Summary copied" : "Copy summary for manager"}
+      </button>
+      <p className="hint" role="status">
+        {state === "failed"
+          ? "Copying was blocked by the browser. Select the details above instead."
+          : "Internal note with prices, open checks and sources. Not for the customer."}
+      </p>
     </div>
   );
 }

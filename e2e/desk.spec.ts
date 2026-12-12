@@ -74,7 +74,7 @@ for (const vp of [
     await expect(page.getByText("Example data.")).toBeVisible();
     await page.getByRole("button", { name: /Run the example/ }).click();
 
-    await expect(page.getByText("Different TV.")).toBeVisible();
+    await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: /Our listing: model 55P7L, character 4 differs/ })).toBeVisible();
     await expect(page.getByRole("img", { name: /Customer's link: model 55P6L/ })).toBeVisible();
     await expect(page.locator(".explain")).toContainText("Rs 37,000");
@@ -107,7 +107,7 @@ test("duplicate clicks send a single request", async ({ page }) => {
     el.click();
     el.click();
   });
-  await expect(page.getByText("Different TV.")).toBeVisible();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
   expect(posts).toBe(1);
 });
 
@@ -150,7 +150,7 @@ test("live trace follows real events and ignores other cases", async ({ page }) 
   await page.getByRole("textbox", { name: "Customer's link" }).fill(COMP);
   await page.getByRole("button", { name: "Check this claim" }).click();
 
-  await expect(page.getByText("Different TV.")).toBeVisible();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
   expect(posted).toEqual({ mode: "live", storeUrl: STORE, competitorUrl: COMP });
   await expect(page.getByText("Live check. Figures come from pages read just now.")).toBeVisible();
   const trace = page.locator(".trace");
@@ -181,7 +181,9 @@ test("an interrupted stream recovers by polling, never by posting again", async 
   await page.getByRole("textbox", { name: "Customer's link" }).fill(COMP);
   await page.getByRole("button", { name: "Check this claim" }).click();
   await expect(page.getByText("Connection lost. Still checking this case…")).toBeVisible();
-  await expect(page.getByText("Different TV.")).toBeVisible({ timeout: 10000 });
+  // The panel caption reflects the real read event for our listing's host.
+  await expect(page.locator(".code-ours .seller")).toHaveText("Reading the page…");
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 10000 });
   expect(posts).toBe(1);
 });
 
@@ -242,4 +244,56 @@ test("keyboard users can reach the example and see focus", async ({ page }) => {
     reached = await page.getByRole("button", { name: /Run the example/ }).evaluate((el) => el === document.activeElement);
   }
   expect(reached).toBe(true);
+});
+
+test("the join between displays states the verdict", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".join")).toHaveAttribute("data-join", "idle");
+  await page.getByRole("button", { name: /Run the example/ }).click();
+  await expect(page.locator(".join")).toHaveAttribute("data-join", "different");
+  await expect(page.locator(".join")).toHaveText("≠");
+});
+
+test("manager summary is internal, sourced and copied as text", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: "Copy summary for manager" }).click();
+  await expect(page.getByRole("button", { name: "Summary copied" })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("INTERNAL NOTE. Not for the customer.");
+  expect(text).toContain("example data");
+  expect(text).toContain("Observed difference: Rs 4,500. Adjustment: none approved.");
+  expect(text).toContain("https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv");
+});
+
+test("a failed check shows the error first and turns actions off", async ({ page }) => {
+  await page.goto("/");
+  const result = await liveResult(page);
+  const m = { caseId: "case-live-1", mode: "replay", provenance: "illustrative" };
+  result.mode = "replay";
+  result.provenance = "illustrative";
+  await page.route("**/api/cases", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+      body: sse([
+        { ...m, seq: 0, type: "accepted", estimate: { maxCredits: 0 } },
+        { ...m, seq: 1, type: "error", error: { code: "blocked_source", message: "Could not verify both TCL TV pages.", retryable: false, partial: result } },
+      ]),
+    }),
+  );
+  await page.getByRole("button", { name: /Run the example/ }).click();
+  await expect(page.locator(".notice[role=alert]")).toContainText("Could not verify both TCL TV pages.");
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  for (const b of await page.getByRole("button", { name: "Hold for manager" }).all()) await expect(b).toBeDisabled();
+});
+
+test("social card renders", async ({ page }) => {
+  await page.goto("/");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(og).toBeTruthy();
+  const res = await page.request.get(new URL(og!).pathname);
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("image/png");
 });

@@ -1,20 +1,43 @@
 "use client";
-import type { CaseResult, Offer, Fact } from "@/shared/contract";
+import type { CaseResult, Offer, Fact, ProgressEvent as EventSchema } from "@/shared/contract";
 import { SegmentDisplay, type SegmentState } from "./segment";
-import { authText, pkr, pkt, priceKindText, stockText } from "./format";
+import { authText, pkr, pkt, priceKindText, seconds, stockText } from "./format";
 import type { Phase } from "./desk";
 import { SourceButton } from "./evidence";
 
-type Props = { result: CaseResult | null; phase: Phase; onEvidence: (ids: string[]) => void };
+type Props = {
+  result: CaseResult | null;
+  phase: Phase;
+  events: EventSchema[];
+  /** Hosts of the two submitted links, used to match real read events to each panel. */
+  hosts: [string | null, string | null];
+  onEvidence: (ids: string[]) => void;
+};
+
+type ToolEvent = Extract<EventSchema, { type: "tool" }>;
+
+/** The first Olostep call made against a panel's host is that panel's page read. */
+function readStatus(events: EventSchema[], host: string | null): ToolEvent | null {
+  if (!host) return null;
+  let callId: string | null = null;
+  let latest: ToolEvent | null = null;
+  for (const e of events) {
+    if (e.type !== "tool" || e.domain.replace(/^www\./, "") !== host) continue;
+    if (callId === null) callId = e.callId;
+    if (e.callId === callId) latest = e;
+  }
+  return latest;
+}
 
 const SIDES = ["Our listing", "Customer's link"] as const;
 
-export function Verdict({ result, phase, onEvidence }: Props) {
+export function Verdict({ result, phase, events, hosts, onEvidence }: Props) {
   const offers = [result?.offers[0], result?.offers[1]];
   const diff = result?.modelDiff;
   const codes = [diff?.store ?? offers[0]?.modelNormalized.value ?? null, diff?.competitor ?? offers[1]?.modelNormalized.value ?? null];
   const state: SegmentState = result ? "lit" : phase === "running" || phase === "recovering" ? "waiting" : "idle";
   const idx = diff?.diffIndexes ?? [];
+  const join = result ? (result.identity === "different" ? "≠" : result.identity === "same" ? "=" : "?") : "vs";
 
   return (
     <section className="verdict" aria-labelledby="verdict-title" data-identity={result?.identity} data-state={state}>
@@ -26,17 +49,20 @@ export function Verdict({ result, phase, onEvidence }: Props) {
         {SIDES.map((who, i) => {
           const code = codes[i];
           const o = offers[i];
+          const read = readStatus(events, hosts[i]);
           const label = code
             ? `${who}: model ${code}${idx.length ? `, character ${idx.map((n) => n + 1).join(" and ")} differs` : ""}`
             : state === "lit"
               ? `${who}: model not confirmed`
               : `${who}: display waiting for a check`;
           return (
-            <figure className="code" key={who}>
-              <figcaption>
+            <div className={"code code-" + (i === 0 ? "ours" : "theirs")} key={who}>
+              <p className="code-cap">
                 <span className="who">{who}</span>
-                {o ? <span className="seller">{o.seller}</span> : <span className="seller muted">{state === "waiting" ? "Reading…" : "No link yet"}</span>}
-              </figcaption>
+                <span className="seller" data-read={read?.state}>
+                  {o ? o.seller : read ? readText(read) : state === "waiting" ? "Waiting for the agent…" : "No link yet"}
+                </span>
+              </p>
               <div className="bezel">
                 <SegmentDisplay
                   code={state === "lit" ? code : null}
@@ -47,9 +73,12 @@ export function Verdict({ result, phase, onEvidence }: Props) {
                 />
                 {state === "lit" && !code && <p className="bezel-note">Model code not found on the page</p>}
               </div>
-            </figure>
+            </div>
           );
         })}
+        <div className="join" data-join={result?.identity ?? state} aria-hidden="true">
+          <span>{join}</span>
+        </div>
       </div>
 
       {result && <Explanation result={result} />}
@@ -61,6 +90,13 @@ export function Verdict({ result, phase, onEvidence }: Props) {
       )}
     </section>
   );
+}
+
+function readText(e: ToolEvent) {
+  if (e.state === "started") return "Reading the page…";
+  if (e.state === "ok") return `Page read in ${seconds(e.elapsedMs)}`;
+  if (e.state === "failed") return "Could not read this page";
+  return "Skipped";
 }
 
 function Facts({ who, offer: o, onEvidence }: { who: string; offer: Offer; onEvidence: (ids: string[]) => void }) {
