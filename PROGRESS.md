@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Check for an existing private capture first. Follow the [credit runbook](docs/credit-runbook.md) for the reference, one unseen pair and a sanitized replay PR. |
-| Karem + Codex | Karem runs the 55P7L same-model control once. Review evidence before filming. |
+| Karem + Codex | 55P7L control passed. Keep the capture private and reconcile dashboard usage before filming. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -176,3 +176,7 @@ Follow [the runbook](docs/credit-runbook.md) and report redacted outcomes on #1.
 ### 12 Dec · Live validation assignments after laptop check
 
 Karem reports the integrated build works locally and approved live checks. Karem owns the 55P7L same-model control via `node scripts/capture.mjs --live --control` (about 21 estimated if both models resolve, reservation 112). Ahmad owns the 55P7L vs 55P6L mismatch recording via `node scripts/capture.mjs --live` only if a complete private capture is missing. Reuse existing evidence, avoid duplicate checks and follow [the runbook](docs/credit-runbook.md). Record account deltas separately from estimates. No new calls made by Codex. Both results pending operator confirmation.
+
+### 12 Dec · 20:42:47 PKT · Karem live control passed
+
+Karem's local CLI saved a private capture for the Lahore Centre and ShandaarBuy TCL 55P7L pair. The terminal reported identity `same`, two structured scrapes and one scrape in 8.153 seconds. Estimated and provider-reported usage both came to 21 credits. The 112-credit reservation was the preflight limit. Dashboard delta, prices and policy checks were not visible in the summary. No repeat needed. Ahmad and Claude still own the mismatch recording and unseen pair.
