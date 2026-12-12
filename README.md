@@ -35,6 +35,12 @@ npm run build
 npm start
 ```
 
+**Start with [Market intelligence](http://127.0.0.1:3000/market).** Select the 85C8L. In [the team’s 12 December research](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7656689527), the competitor listed this model for Rs 111,500 less. Check both source links. Would you approve it? The desk still needs proof of dealer authorization, stock and matching terms. Choose **Copy for manager** to see what a salesperson can hand over. All prices shown here are historical. The linked pages can change.
+
+**Test the stock exception.** Select the 98C7K. The store listing showed sold out. The [original investigation](https://github.com/kadee99/pipore-ninjas/pull/9) left the competing stock unknown, even though the reviewer saw an out-of-stock message. The recorded evidence is unchanged. New checks recognize “Currently Out of Stock”.
+
+**Explore your own results.** On the market page choose **Open reports** and select one or two JSON files produced by [the catalogue scanner](docs/market.md) together. This replaces the three public comparisons in the tab. The app reads files in browser memory and discards them on refresh. It never uploads them. The board recomputes model and retailer pairs from the latest observation per URL, excludes conflicting prices and counts duplicate model and seller listings once. A lower offer is a lead for review. It does not establish savings or a discount. The feature works without importing files or connecting an account.
+
 **Replay the actual investigation.** On [the local desk](http://127.0.0.1:3000), choose **Example**, select **TCL 55P7L vs 55P6L (recorded)** and run it. The banner shows 12 Dec, 20:51 PKT. The 10 historical calls cost zero credits to replay. In this later run, Map failed and the alternative store listing could not be verified. Only the Rs 4,500 comparison survived. The trace shows 102 estimated credits for the original investigation. Three calls lacked a credit report, so the total billed is unknown.
 
 **Explore both paths with illustrative data.** Open [the local desk](http://127.0.0.1:3000), choose **Example** and press **Run the example**. Open a source, compare the two options, then try **Hold for manager** and switch the reply to Roman Urdu. The example uses illustrative data and makes zero Olostep calls.

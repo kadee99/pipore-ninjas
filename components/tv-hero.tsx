@@ -19,26 +19,66 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
   const section = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
+  const [flat, setFlat] = useState(false);
   const [failed, setFailed] = useState(false);
   const still = useRef<HTMLCanvasElement>(null);
 
   // Without WebGL, the same screen art is drawn once as a still TV, on the verdict frame.
   useEffect(() => {
-    if (!failed || !still.current) return;
+    if ((!failed && !flat) || !still.current) return;
     const c = still.current;
     c.width = 1280;
     c.height = 720;
     const family = getComputedStyle(section.current ?? c).getPropertyValue("--font-sans").trim() || "system-ui, sans-serif";
-    const paint = () => makeScreen(c.getContext("2d")!, c.width, c.height, family)(8.4, 1);
-    paint();
-    document.fonts?.ready.then(paint);
-  }, [failed]);
+    const draw = makeScreen(c.getContext("2d")!, c.width, c.height, family);
+    const el = section.current!;
+    const overlay = copy.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, active = true, previous = -1000;
+    const start = performance.now();
+    function frame(now: number) {
+      if (!active) return;
+      const sticky = host.current?.parentElement;
+      const rect = el.getBoundingClientRect();
+      const visible = rect.bottom > 0 && rect.top < innerHeight && !document.hidden;
+      const animate = flat && !reduced;
+      if (animate) raf = requestAnimationFrame(frame);
+      if (animate && !visible && el.dataset.ready) return;
+      if (animate && sticky) {
+        const p = clamp(((parseFloat(getComputedStyle(sticky).top) || 0) - rect.top) /
+          Math.max(1,rect.height - sticky.offsetHeight));
+        overlay.style.opacity = String(clamp(1-p*2.8));
+        overlay.style.visibility = p > 0.35 ? "hidden" : "visible";
+      }
+      if (now-previous < 1000/24) return;
+      const t=(now-start)/1000;
+      draw(animate ? t % LOOP : 8.4, animate ? ease(clamp(t/0.65)) : 1);
+      previous=now;
+      el.dataset.ready="1";
+    }
+    document.fonts.ready.then(()=>frame(performance.now()));
+    return () => {
+      active=false;
+      cancelAnimationFrame(raf);
+      overlay.style.opacity="";
+      overlay.style.visibility="";
+    };
+  }, [failed,flat]);
 
   useEffect(() => {
     let stop = () => {};
     let cancelled = false;
     (async () => {
       try {
+        // A software-only WebGL context can stall the entire UI. Animate the
+        // same screen artwork directly, without rasterizing the 3D room.
+        const gl = document.createElement("canvas").getContext("webgl2");
+        if (!gl) { setFailed(true); return; }
+        const info=gl.getExtension("WEBGL_debug_renderer_info");
+        const software=info && /swiftshader|llvmpipe|software rasterizer/i.test(
+          String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        if (software) { setFlat(true); return; }
         const THREE = await import("three");
         const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
         const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
@@ -59,7 +99,7 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
     <section className="tv" ref={section} aria-labelledby="hero-title" data-failed={failed || undefined}>
       <div className="tv-sticky">
         <div className="tv-canvas" ref={host} aria-hidden="true" />
-        {failed && (
+        {(failed || flat) && (
           <div className="tv-still" aria-hidden="true">
             <canvas ref={still} />
           </div>
@@ -73,7 +113,7 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
             <Logo className="mark" />
             MatchKaro
           </a>
-          <p className="top-note">Price-match checks for the showroom floor</p>
+          {!busy && <a href="/market" style={{color:"#ffbf48",fontSize:"clamp(13px, 3.6vw, 16px)",fontWeight:650,textDecoration:"underline",textUnderlineOffset:5}}>Market intelligence</a>}
         </header>
         <div className="tv-copy">
           <h1 id="hero-title" className="hero-title">

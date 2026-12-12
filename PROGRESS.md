@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | [Follow the four-retailer assignment and recovery guide](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7658886830). |
-| Karem + Codex | 55P7L prices and review decision verified. 98P8L pilot tie confirmed. Continue useful catalogue coverage with the existing ledger. |
+| Karem + Codex | Use the [recording walkthrough](docs/demo.md) and rehearse the captured cases and market board offline. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -230,3 +230,11 @@ Karem’s saved pilot output shows the TCL 98P8L listed at Rs 840,000 at both La
 ### 13 Dec · Scanner recovery support
 
 Added a backup and skip command for a single reconciled pending request and filtered air conditioner listings. Ten offline tests passed at fc26011. Follow the [team handoff](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7658886830) for ownership and recovery instructions. Leave running jobs alone. Keep local reports and billing information private.
+
+### 13 Dec · Reviewed 98C7K replay and Market intelligence
+
+Merged #9 at 31e7132 after typecheck, 22 unit tests, production build and both recorded-case browser checks. The historical competitor stock remains unknown. The extractor now recognizes “Currently Out of Stock” for future reads. No additional Olostep requests were made.
+
+Market intelligence adds a public selection of sourced comparisons plus browser-only file import for one or two scanner reports. Recomputes price differences, flags conflicting observations and separates manager review from approval. The README and [demo notes](docs/demo.md) cover the handoff.
+
+On the feature branch, 26 unit tests, typecheck and production build passed. Both viewport tests passed after scoping the error selector to the page. A keyboard timeout under concurrent load passed on a serial rerun. A separate synthetic large-file check verified filtering, copy, clearing on refresh and no network requests during import. Team files stay private. No live availability or price guarantee.
