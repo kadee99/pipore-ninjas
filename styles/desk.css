@@ -100,6 +100,151 @@ html {
   top: 12px;
 }
 
+/* ---------- Logo: a 7 that keeps turning into the customer's 6 ---------- */
+
+.logo-bg {
+  fill: var(--glass);
+}
+.logo-on {
+  fill: var(--led);
+}
+.logo-seven {
+  fill: var(--led);
+}
+.logo-six {
+  fill: rgba(255, 176, 32, 0.1);
+}
+.logo[data-animate] .logo-seven {
+  animation: logo-seven 4.2s steps(1, end) infinite;
+}
+.logo[data-animate] .logo-six {
+  animation: logo-six 4.2s steps(1, end) infinite;
+}
+@keyframes logo-seven {
+  0%, 52% { fill: var(--led); }
+  54%, 56% { fill: rgba(255, 176, 32, 0.45); }
+  58%, 100% { fill: rgba(255, 176, 32, 0.1); }
+}
+@keyframes logo-six {
+  0%, 54% { fill: rgba(255, 176, 32, 0.1); }
+  56%, 58% { fill: rgba(255, 61, 110, 0.5); }
+  60%, 96% { fill: var(--miss); }
+  98%, 100% { fill: rgba(255, 176, 32, 0.1); }
+}
+
+/* ---------- LED signboard ticker ---------- */
+
+.ticker {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--glass);
+  /* the unlit LED matrix behind the text */
+  background-image: radial-gradient(rgba(255, 176, 32, 0.08) 1px, transparent 1.5px);
+  background-size: 4px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.ticker::before,
+.ticker::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(40px, 8vw, 120px);
+  z-index: 1;
+  pointer-events: none;
+}
+.ticker::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--glass), transparent);
+}
+.ticker::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--glass), transparent);
+}
+.tick-track {
+  display: flex;
+  width: max-content;
+  animation: tick 52s linear infinite;
+}
+.ticker:hover .tick-track {
+  animation-play-state: paused;
+}
+@keyframes tick {
+  to { transform: translateX(-50%); }
+}
+.tick-row {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 12px 36px 12px 0;
+}
+.led {
+  white-space: nowrap;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: transparent;
+  background: var(--led);
+  -webkit-background-clip: text;
+  background-clip: text;
+  /* dot-matrix: the lit text only shows through a grid of round LEDs */
+  -webkit-mask-image: radial-gradient(circle, #000 1.25px, transparent 1.55px);
+  mask-image: radial-gradient(circle, #000 1.25px, transparent 1.55px);
+  -webkit-mask-size: 3px 3px;
+  mask-size: 3px 3px;
+  filter: drop-shadow(0 0 4px rgba(255, 176, 32, 0.7));
+}
+.led-miss {
+  background: var(--miss);
+  filter: drop-shadow(0 0 5px rgba(255, 61, 110, 0.8));
+}
+.tick-brand,
+.tick-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.tick-logo {
+  width: 22px;
+  height: 32px;
+}
+.tick-code svg {
+  height: 30px;
+  width: auto;
+  display: block;
+}
+.tick-neq {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  fill: none;
+  stroke: var(--miss);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(255, 61, 110, 0.8));
+}
+.tick-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--miss);
+  box-shadow: 0 0 8px rgba(255, 61, 110, 0.8);
+  flex: none;
+}
+@media (max-width: 520px) {
+  .led {
+    font-size: 24px;
+  }
+  .tick-code svg {
+    height: 24px;
+  }
+  .tick-row {
+    gap: 26px;
+    padding: 10px 26px 10px 0;
+  }
+}
+
 /* ---------- Mode banner ---------- */
 
 .banner {
@@ -151,18 +296,9 @@ html {
   text-decoration: none;
 }
 .mark {
-  width: 22px;
-  height: 28px;
+  width: 24px;
+  height: 35px;
   flex: none;
-}
-.mark rect {
-  fill: var(--glass);
-}
-.mark polygon {
-  fill: var(--led);
-}
-.mark .mark-diff {
-  fill: var(--miss);
 }
 .top-note {
   font-size: 14px;
@@ -1533,6 +1669,10 @@ html {
   padding: clamp(48px, 8vw, 96px) clamp(18px, 4vw, 48px) clamp(36px, 5vw, 56px);
   display: grid;
   gap: 36px;
+}
+.foot-logo {
+  width: clamp(44px, 5vw, 64px);
+  height: auto;
 }
 .foot-line {
   font-size: clamp(2.2rem, 6vw, 5.2rem);
