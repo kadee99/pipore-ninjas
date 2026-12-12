@@ -579,7 +579,7 @@ test("the reviewed recording replays with its original time, history credits and
     if (r.method() === "POST" && u.pathname === "/api/cases") posts++;
   });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-55-recorded");
+  await page.getByRole("radiogroup", { name: "Example case" }).getByRole("radio", { name: "TCL 55P7L vs 55P6L (recorded)" }).click();
   await page.getByRole("button", { name: "Run the example: TCL 55P7L vs 55P6L (recorded)" }).click();
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
@@ -629,7 +629,7 @@ test("the 98C7K recording shows a same-model case held for review, with stock le
     if (!["127.0.0.1", "localhost"].includes(h)) outside.push(h);
   });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-98-recorded");
+  await page.getByRole("radiogroup", { name: "Example case" }).getByRole("radio", { name: "TCL 98C7K same model (recorded)" }).click();
   await page.getByRole("button", { name: "Run the example: TCL 98C7K same model (recorded)" }).click();
   await expect(page.getByText("Same model.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 21:39 PKT, replayed.");
