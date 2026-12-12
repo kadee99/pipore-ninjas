@@ -594,8 +594,32 @@ test("the reviewed recording replays with its original time, history credits and
   await expect(trace.locator(".usage")).toContainText("102");
   await expect(trace.locator(".usage-now")).toContainText("0 credits");
   await expect(page.getByRole("button", { name: "Recheck all sources" })).toBeDisabled();
+  // What Olostep read: each page to the model and price it supplied, then the same-model offer.
+  const read = page.locator(".ol");
+  await expect(read.getByRole("heading", { name: "What Olostep read" })).toBeVisible();
+  await expect(read).toContainText("Recorded run, 12 Dec, 20:51 PKT. 10 calls.");
+  await expect(read.locator(".ol-line")).toHaveCount(3);
+  await expect(read.locator(".ol-line").nth(0)).toContainText("lahorecentre.com");
+  await expect(read.locator(".ol-line").nth(0)).toContainText("Rs 161,500");
+  await expect(read.locator(".ol-line").nth(1)).toContainText("Rs 124,500");
+  await expect(read.locator(".ol-line").nth(2)).toContainText("shandaarbuy.pk");
+  await expect(read.locator(".ol-same")).toHaveCount(1);
+  await expect(read.locator(".ol-same-gap")).toHaveText("Rs 4,500");
+  await expect(read.locator(".ol-same")).toContainText("Not an approved adjustment");
+  // The disputed character keeps its amber mark in the ledger and in the quotes.
+  await expect(read.locator(".ol-line").nth(0).locator(".mcode-mark")).toHaveText("7");
+  await read.locator(".ol-line").nth(1).getByRole("button", { name: /Quotes/ }).click();
+  await expect(page.getByRole("dialog").locator(".mcode-mark").first()).toHaveText("6");
+  await page.keyboard.press("Escape");
   expect(posts).toBe(1);
   expect(outside).toEqual([]);
+});
+
+test("the illustrative example never claims an Olostep read", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Run the example: / }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  await expect(page.locator(".ol")).toHaveCount(0);
 });
 
 test("the 98C7K recording shows a same-model case held for review, with stock left open", async ({ page }) => {

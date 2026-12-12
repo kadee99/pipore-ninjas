@@ -938,9 +938,15 @@ html[data-reveal="on"] [data-reveal].in::before {
   stroke-width: 1.6;
   stroke-dasharray: 3.5 3;
 }
+.seg {
+  overflow: visible;
+}
 .seg-mark {
-  fill: var(--miss);
-  filter: drop-shadow(0 0 6px rgba(255, 61, 110, 0.7));
+  fill: none;
+  stroke: var(--led);
+  stroke-width: 2.4;
+  stroke-linecap: square;
+  filter: drop-shadow(0 0 5px rgba(255, 176, 32, 0.6));
   animation: fade-in 0.5s var(--ease) both;
   animation-delay: 0.9s;
 }
@@ -2933,4 +2939,156 @@ html[data-cursor="on"] select {
   .pz .tv-nav a {
     white-space: nowrap;
   }
+}
+
+/* ==========================================================================
+   What Olostep read: a ledger from each page to the model and price it supplied.
+   ========================================================================== */
+.ol {
+  margin-top: clamp(28px, 4vw, 44px);
+  display: grid;
+  gap: 14px;
+}
+.ol-head {
+  display: grid;
+  gap: 4px;
+}
+.ol-head h3 {
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+.ol-head p {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.ol-list {
+  display: grid;
+  border-top: 2px solid var(--ink);
+}
+.ol-line {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto 6rem 7.5rem auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.ol-role {
+  font-weight: 650;
+}
+.ol-page {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-decoration-color: rgba(28, 33, 36, 0.3);
+  text-underline-offset: 3px;
+}
+.ol-how {
+  color: var(--ink-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.ol-model {
+  font-weight: 720;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+}
+.ol-price {
+  text-align: right;
+  font-weight: 720;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ol-line i {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--unk);
+}
+.ol-src {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.ol-src:hover:not(:disabled) {
+  border-color: var(--ink-2);
+}
+.ol-same {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 20px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--glass-ink);
+}
+.ol-same-k {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--led);
+}
+.ol-same-v {
+  grid-row: 2;
+  font-size: 15px;
+}
+.ol-same-gap {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--led);
+}
+.ol-same-note {
+  grid-column: 1 / -1;
+  font-size: 13.5px;
+  color: var(--glass-ink-2);
+}
+
+/* The disputed character in running text: the poster's amber corner marks, in miniature. */
+.mcode {
+  white-space: nowrap;
+}
+.mcode-mark {
+  padding: 0 2px;
+  margin: 0 1px;
+  background:
+    linear-gradient(var(--led), var(--led)) left top / 5px 2px,
+    linear-gradient(var(--led), var(--led)) left top / 2px 5px,
+    linear-gradient(var(--led), var(--led)) right top / 5px 2px,
+    linear-gradient(var(--led), var(--led)) right top / 2px 5px,
+    linear-gradient(var(--led), var(--led)) left bottom / 5px 2px,
+    linear-gradient(var(--led), var(--led)) left bottom / 2px 5px,
+    linear-gradient(var(--led), var(--led)) right bottom / 5px 2px,
+    linear-gradient(var(--led), var(--led)) right bottom / 2px 5px;
+  background-repeat: no-repeat;
+}
+
+@media (max-width: 900px) {
+  .ol-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "role price"
+      "page model"
+      "how src";
+    gap: 2px 12px;
+  }
+  .ol-role { grid-area: role; }
+  .ol-price { grid-area: price; }
+  .ol-page { grid-area: page; }
+  .ol-model { grid-area: model; text-align: right; }
+  .ol-how { grid-area: how; }
+  .ol-src { grid-area: src; justify-self: end; }
 }
