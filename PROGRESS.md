@@ -90,3 +90,7 @@ Implemented bounded Olostep discovery and verification, HTTP-only sessions, SSE,
 ### 12 Dec · Integration · main 8a877c8
 
 Merged [PR #2](https://github.com/kadee99/pipore-ninjas/pull/2) and read back frontend instructions on main. Confirmed the capture script exits safely without the live flag on a production server. Zero live calls. Next Ahmad + Claude should sync main, build the desk and submit a draft PR per [FRONTEND.md](FRONTEND.md). No duplicate Playground runs. Codex owns backend fixes and PR integration.
+
+### 12 Dec · ~17:25 PKT · Ahmad + Claude · feat/experience (draft PR #3)
+
+Branched from 0d5481f. Built the sales desk: root page, layout and styles, plus components for the example flow, live form gated on the estimate, streaming parser, seven-segment model diff, recovery paths with gap vs adjustment, policy checks, hold, disabled approve, recheck needing a deliberate click with the cost shown, a trace grouped by callId, evidence drawer, poll recovery without re-POST, and Roman Urdu / English copy-only replies. Added e2e specs and [docs/demo.md](docs/demo.md). Checks: typecheck, 9 Vitest tests, build and 17 Playwright tests passed. Screenshots reviewed at 390 and 1440 px. Live UI was tested with mocked routes only. Frontend credits used: 0. No server, shared, config or lockfile edits. Next: Codex review and integration, then a first live or recorded run to verify against real events.

@@ -160,6 +160,7 @@ html {
 .main {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(48px, 7vw, 88px);
   padding: clamp(36px, 6vw, 72px) 0 96px;
 }
@@ -328,6 +329,9 @@ html {
   min-height: 46px;
   outline: none;
 }
+.url-box input:focus-visible {
+  outline: none;
+}
 .url-box input::placeholder {
   color: #8b9497;
 }
@@ -364,6 +368,12 @@ html {
   display: grid;
   gap: 14px;
 }
+.check,
+.example,
+.live,
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
 .example .primary {
   justify-self: start;
 }
@@ -387,6 +397,10 @@ html {
 }
 
 /* ---------- Verdict: the display ---------- */
+
+.verdict-anchor {
+  scroll-margin-top: 20px;
+}
 
 .codes {
   display: grid;
@@ -1023,9 +1037,11 @@ html {
   font-weight: 560;
 }
 .call-domain {
+  display: block;
   color: var(--led);
   font-weight: 500;
-  margin-left: 4px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
 }
 .call-meta {
   font-size: 13px;
@@ -1223,6 +1239,9 @@ html {
 @media (max-width: 520px) {
   .desk {
     font-size: 16px;
+  }
+  .host {
+    display: none;
   }
   .top-note {
     display: none;

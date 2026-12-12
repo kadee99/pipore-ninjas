@@ -73,13 +73,7 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
                         <p className="call-what">
                           {toolText[c.tool]} <span className="call-domain">{c.domain}</span>
                         </p>
-                        <p className="call-meta">
-                          {callWord(c.state)}. {c.summary}. {seconds(c.elapsedMs)}.{" "}
-                          {c.creditsReported !== undefined
-                            ? `${c.creditsReported} credits billed`
-                            : `up to ${c.creditsEstimated} credits`}
-                          .
-                        </p>
+                        <p className="call-meta">{callLine(c)}</p>
                         {ids.length > 0 && (
                           <button type="button" className="link" onClick={() => onEvidence(ids)}>
                             {ids.length === 1 ? "1 fact from this call" : `${ids.length} facts from this call`}
@@ -146,6 +140,13 @@ function Outline() {
   );
 }
 
+const credits = (n: number) => (n === 1 ? "1 credit" : `${n} credits`);
+const generic = new Set(["Request sent", "Response received"]);
+function callLine(c: ToolEvent) {
+  const note = c.summary && !generic.has(c.summary) ? ` ${c.summary}.` : "";
+  if (c.state === "started") return `Running, up to ${credits(c.creditsEstimated)}.${note}`;
+  if (c.state === "skipped") return `Skipped, nothing billed.${note}`;
+  const billed = c.creditsReported !== undefined ? `${credits(c.creditsReported)} billed` : `up to ${credits(c.creditsEstimated)}, billing not reported`;
+  return `${c.state === "ok" ? "Done" : "Failed"} in ${seconds(c.elapsedMs)}, ${billed}.${note}`;
+}
 const stageWord = (s?: string) => (s === "done" ? "done" : s === "failed" ? "failed" : s === "started" ? "in progress" : "not started");
-const callWord = (s: ToolEvent["state"]) =>
-  s === "ok" ? "Done" : s === "failed" ? "Failed" : s === "skipped" ? "Skipped" : "Running";

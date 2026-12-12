@@ -9,6 +9,7 @@ import { Trace } from "./trace";
 import { Reply } from "./reply";
 import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
+import { pkt } from "./format";
 
 export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
 export type Mode = CaseInput["mode"];
@@ -31,6 +32,7 @@ export function Desk() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
   const inFlight = useRef(false); // guards double taps before React re-renders
+  const verdictRef = useRef<HTMLDivElement>(null);
   const pollToken = useRef(0);
 
   useEffect(() => {
@@ -45,6 +47,16 @@ export function Desk() {
   useEffect(() => {
     if (mode === "live" && estimate && !estimate.liveEnabled) setMode("replay");
   }, [estimate, mode]);
+
+  // Bring the display into view for the reveal once a result lands.
+  const resultId = result ? result.caseId + ":" + result.resultVersion : null;
+  const revealed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!resultId || revealed.current === resultId.split(":")[0]) return;
+    revealed.current = resultId.split(":")[0];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    verdictRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [resultId]);
 
   const poll = useCallback(async (by: { caseId: string } | { key: string }) => {
     const token = ++pollToken.current;
@@ -190,7 +202,9 @@ export function Desk() {
             />
           </section>
 
-          <Verdict result={result} phase={phase} onEvidence={setDrawer} />
+          <div ref={verdictRef} className="verdict-anchor">
+            <Verdict result={result} phase={phase} onEvidence={setDrawer} />
+          </div>
 
           <Notice phase={phase} error={error} onReset={reset} />
 
@@ -236,7 +250,7 @@ function ModeBanner({ mode, provenance, capturedAt }: { mode: Mode; provenance: 
   return (
     <div className="banner banner-example" role="status">
       {provenance === "recorded" && capturedAt
-        ? "Recorded run, replayed. Not a live check."
+        ? `Recorded run from ${pkt(capturedAt)}, replayed. Not a live check.`
         : "Example data. Saved page observations, not a live check. No Olostep calls are made."}
     </div>
   );
