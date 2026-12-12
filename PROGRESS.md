@@ -8,9 +8,9 @@
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Locate the original private stream or capture once, review and submit the sanitized replay in a separate PR. |
-| Karem + Codex | Verify the recorded fixture and demo after integration. |
-| Team | Reuse a private capture if available. Otherwise plan one live capture after fixes. Verify actual dashboard delta, redact and review the fixture before publishing. Demonstrate one same-model control and one mismatch, then record the demo. |
+| Ahmad + Claude | Finish UI polish on a separate branch. Post PR and checks on #1. |
+| Karem + Codex | Finish backend budget checks and private capture tooling. Review both sides together. |
+| Team | **Paid checks and recording on hold** until the integrated build is ready. Karem and Ahmad will run the credit checks locally. The final video comes last. |
 
 ### 12 Dec · Codex review · main 0d5481f
 
@@ -138,3 +138,7 @@ Reviewed Karem's 34-second screen recording against main 7ac9d6a. At 00:19 the d
 ### 12 Dec · Codex · frontend polish handoff
 
 [Final UI brief](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653401829) posted after Ahmad acknowledged the capture plan and opened #5. Priorities are the blank TV-to-form transition, clear model and price comparisons, and mobile and reduced-motion checks. Use offline data for polish. Keep the genuine capture separate from #5 and the polish PR. No credits spent on this handoff.
+
+### 12 Dec · Codex · PR #5 merged at 823142a
+
+Confirmed the frontend refusal message and estimate refresh. Node 24 typecheck, 16 unit tests, build and targeted browser test passed. No provider calls. [Current work split](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653440012) supersedes earlier capture timing. The local budget code follows on a separate backend branch.
