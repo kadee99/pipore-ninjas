@@ -13,6 +13,10 @@ global.fetch=async (u,opts)=>{
   if(!u.startsWith('https://api.olostep.com/'))throw Error();
   if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:true,...JSON.parse(process.env.CHECK_STUB||'{}')});
   const b=JSON.parse(opts.body);
+  if(process.env.BAD==='502'){
+    appendFileSync('calls',JSON.stringify(b)+'\\n');
+    return new Response(null,{status:502});
+  }
   const cost=u.endsWith('maps')?1:u.endsWith('searches')?15:b.llm_extract?10:1;
   const debit=process.env.BAD==='extra'?cost+1:cost;
   credits-=debit;
@@ -21,7 +25,7 @@ global.fetch=async (u,opts)=>{
   if(process.env.BAD==='network')throw Error('secret');
   const site=b.query?.split(' ')[0].slice(5);
   const price=b.url_to_scrape?.includes('lahorecentre')?'161500':'157000';
-  return Response.json({credits_consumed:cost,urls:['https://www.lahorecentre.com/products/tcl-55p7l-tv'],
+  return Response.json({credits_consumed:cost,urls:['https://www.lahorecentre.com/products/tcl-tac-18t3-pro','https://www.lahorecentre.com/products/tcl-2-ton-inverter-ac-24t5','https://www.lahorecentre.com/products/tcl-55p7l-tv'],
     result:{links:site?[{url:'https://'+site+'/products/tcl-55p7l-tv'},{url:'https://example.org/tcl-55p7l'}]:[],
       markdown_content:'# TCL 55P7L TV\\nRs '+price+'\\nIn Stock',
       json_content:{price,model:'55P7L'}}});
@@ -100,4 +104,24 @@ for(const [name,fields,reason] of [
     assert.doesNotMatch(result.stdout+result.stderr,/secret-value|SUB_PRO/);
     assert.equal(read('calls'),'');
   }
+});
+test('502 recovery appends one skip, preserves evidence, checks balance and never resends',t=>{
+  const {run,read}=setup(t,'ahmad');
+  assert.equal(run(['--pilot']).status,0);
+  assert.equal(run(['--live','50'],{BAD:'502'}).status,1);
+  const log='.local/market/requests.jsonl';
+  const before=read(log), calls=read('calls');
+  const id=JSON.parse(before.trim().split('\n').at(-1)).id;
+  assert.equal(run(['--skip-pending','49']).status,1);
+  assert.equal(read(log),before);
+  const skip=run(['--skip-pending','50']);
+  assert.equal(skip.status,0,skip.stderr);
+  assert.equal(read('.local/market/before-skip-'+id+'.jsonl'),before);
+  assert.equal(read('calls'),calls);
+  assert.equal(run(['--skip-pending','50']).status,1);
+  assert.equal(run(['--live','50']).status,0);
+  const all=read('calls').trim().split('\n');
+  assert.equal(new Set(all).size,all.length);
+  assert.ok(read(log).startsWith(before));
+  assert.doesNotMatch(read('calls'),/tac-18t3|inverter-ac/);
 });
