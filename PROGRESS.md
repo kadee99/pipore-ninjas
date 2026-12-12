@@ -246,3 +246,7 @@ Integrated at 561eec6. The initial desktop scroll regression timed out under sof
 ### 13 Dec · Combined demo handoff
 
 [Offline import instructions](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7659639432) posted. Ahmad can share an offers-only export privately with Karem. Select both reports in one dialog. Verify the Local reports label before recording. Use the displayed totals after deduplication. No fresh provider requests or public report uploads required.
+
+### 13 Dec · Follow-up review and recording readiness
+
+Reviewed and merged [#11](https://github.com/kadee99/pipore-ninjas/pull/11) at 663d4c7. Only Ahmad’s isolated CLI and tests changed. Guarded against related-product stock, duplicate discovered URLs and requests outside the agreed allowance. Verified final debit handling at zero. All 14 mocked tests passed. No provider calls from this review. [One-run instructions](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7659850981) sent. Keep the separate coverage report private and outside the existing combined demo. Karem can record without waiting for further research.
