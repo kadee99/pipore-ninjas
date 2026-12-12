@@ -4,12 +4,12 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** PRs #3 and #4 are open. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
+**BUILD AUTHORIZED.** Replay support merged in #4. Sales desk ready for integration in #3. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Address [recheck state and trace](https://github.com/kadee99/pipore-ninjas/pull/3#issuecomment-7653060766) and the [converter blocker](https://github.com/kadee99/pipore-ninjas/pull/4#issuecomment-7653051346). Use offline tests. |
-| Karem + Codex | Recheck updated heads together. Verify old requests cannot replace new cases and validate the CLI before integration. |
+| Ahmad + Claude | Locate the original private stream or capture once, review and submit the sanitized replay in a separate PR. |
+| Karem + Codex | Verify the recorded fixture and demo after integration. |
 | Team | Reuse a private capture if available. Otherwise plan one live capture after fixes. Verify actual dashboard delta, redact and review the fixture before publishing. Demonstrate one same-model control and one mismatch, then record the demo. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -98,3 +98,29 @@ Implemented bounded Olostep discovery and verification, HTTP-only sessions, SSE,
 ### 12 Dec · Integration · main 8a877c8
 
 Merged [PR #2](https://github.com/kadee99/pipore-ninjas/pull/2) and read back frontend instructions on main. Confirmed the capture script exits safely without the live flag on a production server. Zero live calls. Next Ahmad + Claude should sync main, build the desk and submit a draft PR per [FRONTEND.md](FRONTEND.md). No duplicate Playground runs. Codex owns backend fixes and PR integration.
+
+### 12 Dec · ~17:25 PKT · Ahmad + Claude · feat/experience (draft PR #3)
+
+Branched from 0d5481f. Built the sales desk: root page, layout and styles, plus components for the example flow, live form gated on the estimate, streaming parser, seven-segment model diff, recovery paths with gap vs adjustment, policy checks, hold, disabled approve, recheck needing a deliberate click with the cost shown, a trace grouped by callId, evidence drawer, poll recovery without re-POST, and Roman Urdu / English copy-only replies. Added e2e specs and [docs/demo.md](docs/demo.md). Checks: typecheck, 9 Vitest tests, build and 17 Playwright tests passed. Screenshots reviewed at 390 and 1440 px. Live UI was tested with mocked routes only. Frontend credits used: 0. No server, shared, config or lockfile edits. Next: Codex review and integration, then a first live or recorded run to verify against real events.
+
+### 12 Dec · ~18:30 PKT · Ahmad + Claude · feat/experience (PR #3)
+
+Frontend continued without live credits. Added a ≠ / = / ? join between the displays and a marker under the differing digit; panel captions that follow real read events ("Reading the page…", "Page read in 3.1 s"); an Olostep credit meter in the trace (used against the accepted maximum); a screen-reader verdict announcement; "Copy summary for manager" as an internal plain-text handoff; a generated social card at /opengraph-image plus page metadata for X and LinkedIn; errors shown above the partial evidence, with holds and rechecks off for unfinished checks. QA screenshots covered same model, unknown model, ineligible offer, error with partial evidence, a 14-character model code, and 390 / 820 / 1440 px widths. Checks: typecheck, 9 Vitest tests, build and 21 Playwright tests passed. Credits used: 0. Next: a real local live run (Karem is out of credits; Ahmad's own key can run one capture, up to 112 credits).
+
+### 12 Dec · ~19:15 PKT · Ahmad + Claude · frontend PR #3 and backend help PR #4
+
+PR #3 (`feat/experience`): added a landing hero with a cursor-driven liquid reveal. A printed showroom tag (55P7L, Rs 161,500) sits on top, and the blob reveals the customer's lit 55P6L underneath, with the differing digit marked. It uses SVG masks only, has an idle drift path, respects reduced motion, and pauses off-screen. Recorded replays are labelled in the banner and trace ("real Olostep results, not a live check, no new calls"). 24 Playwright tests pass.
+
+PR #4 (`feat/recorded-replay`, from main, **for Codex review**): serves sanitized recorded captures as labelled replays. It adds a static `fixtures/replay` index (empty, no invented runs), `server/replays.ts`, small changes to `server/http.ts` and `/api/replays`, `scripts/make-replay.mjs` to convert a private `.local` capture, and 3 new Vitest tests (12/12). Contract, package and config are untouched. Credits used: 0. Next: one real live capture, then `make-replay` so the hosted link can show a real Olostep run honestly.
+
+### 12 Dec · ~19:10 PKT · Ahmad + Claude · PR #3 landing
+
+Landing rebuilt with three.js (approved by Ahmad, flagged on #1): a showroom TV hero with studio reflections, a stand and a power LED. A standby light shows while it loads, then a CRT-style switch-on. The screen story runs listing → Olostep scan → verdict, and scrolling dives into the screen and lands on the check tool. Quality drops automatically on slow devices, and reduced motion is static. Below the hero, key sections scan in behind an amber line that matches the hero's scan. e2e 24/24. Credits used: 0. Next: backend and a real live run with Ahmad's credits.
+
+### 12 Dec · ~18:55 PKT · Ahmad + Claude · first real live run ✅
+
+Ran on Ahmad's laptop with his own key (Node 24, `feat/experience` @ 6d3283f, including the loopback host fix). Reference pair: Lahore Centre 55P7L vs Urban Electronics 55P6L. 10 Olostep calls, all five stages done, about 102 credits (structured product reads billed 10 each, plain page read 1, plus search). Results matched the manual captures: 55P7L Rs 161,500 vs 55P6L Rs 124,500 (different TV, Rs 37,000 not matchable). Keep-model path ShandaarBuy Rs 157,000 (gap Rs 4,500). Budget path Lahore Centre 55P6L Rs 127,500 (gap Rs 3,000). Adjustments null, approval off. Policy clauses quoted from the live policy page. A second check in the same server process was correctly refused by `MATCHKARO_CREDIT_LIMIT=150` (live_disabled, 0 credits). Next: one `capture.mjs --live` run for a recorded replay (PR #4), and demo recording.
+
+### 12 Dec · Codex · #3 integration with fa1504d
+
+Locked both case entry points while a mutation runs, checked result identity and version, and cleared stale rows on recheck. Added a delayed-response browser test and two same-model controls. Node 24 strict types, production build, 16 unit tests and 25 Chromium tests passed. Both additional private controls passed against saved Olostep Markdown. Same-model comparisons require three calls in the test and skip discovery. No new provider calls or charges. The real billing delta and captured stream remain with Ahmad.
