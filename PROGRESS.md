@@ -128,3 +128,9 @@ Locked both case entry points while a mutation runs, checked result identity and
 ### 12 Dec · Integration complete · main fc7a132
 
 Verified both merges, preserved the shared log and recorded a 36-second captioned walkthrough of the production build in example mode. It shows the two TVs, price source, both observed differences, a hold and the bilingual reply. No provider calls. The example video stays private for review. [Live capture handoff](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653190430) is with Ahmad. Next verify the real recorded proof, reconcile dashboard billing and review the final hosted demo and posts before submission. No deployment or social posting occurred in this step.
+
+### 12 Dec · Codex · demo review and credit coordination
+
+Reviewed Karem's 34-second screen recording against main 7ac9d6a. At 00:19 the desk reports example mode and live checks off. The example returns the different-model verdict and uses zero credits. This clip does not verify a new live run. The public recorded fixture list is still empty.
+
+[Credit handoff to Ahmad + Claude](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653361510) follows the offline checks. Reuse a private capture before spending. One missing reference capture and one unseen comparison on Ahmad's side have a combined proposed ceiling of 224 estimated credits. Karem's optional final live take has a separate 112 estimate. These are planning limits, not billed amounts. Confirm actual use by dashboard delta. No calls made during this review. Codex follow-up is to distinguish an exhausted local budget from disabled live mode. Repo and video are the baseline submission. Any public preview should keep paid mode off.
