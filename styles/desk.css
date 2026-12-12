@@ -103,6 +103,10 @@ html {
 /* ---------- Mode banner ---------- */
 
 .banner {
+  /* Sticky so the mode is visible in every frame, including screenshots and recordings. */
+  position: sticky;
+  top: 0;
+  z-index: 30;
   font-size: 14px;
   padding: 9px clamp(18px, 4vw, 48px);
   display: flex;
@@ -399,7 +403,7 @@ html {
 /* ---------- Verdict: the display ---------- */
 
 .verdict-anchor {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 64px;
 }
 
 .codes {
@@ -1111,10 +1115,10 @@ html {
 @media (min-width: 1100px) {
   .trace {
     position: sticky;
-    top: 24px;
+    top: 62px;
     align-self: start;
     margin-top: clamp(36px, 6vw, 72px);
-    max-height: calc(100dvh - 48px);
+    max-height: calc(100dvh - 86px);
     overflow: auto;
   }
   .trace-toggle {
