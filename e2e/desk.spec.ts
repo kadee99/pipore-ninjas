@@ -652,3 +652,16 @@ test("the hero reaches the recorded check and market intelligence in one tap", a
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
 });
+
+test("the power-on never blocks: the example runs during it, and reduced motion skips it", async ({ page }) => {
+  await page.goto("/", { waitUntil: "commit" });
+  // Clicked straight away, while the screen is still waking up.
+  await page.getByRole("button", { name: "Run the example", exact: true }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  const running = await page.evaluate(() =>
+    document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest?.(".pz")).length,
+  );
+  expect(running).toBe(0);
+});

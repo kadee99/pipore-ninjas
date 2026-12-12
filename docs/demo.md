@@ -28,7 +28,7 @@ Use a clean browser window at 1440×900 or 1366×768, zoom 100%, with no extensi
 
 | Time | Click or scroll | What the viewer sees | Say |
 | --- | --- | --- | --- |
-| 0–5 s | Nothing. Hold on the first frame. | "One digit. Rs 37,000." Our 55P7L glows on the TV. The customer's 55P6L sits on the shelf below with the same amber marks around the fourth character. | "A customer shows a TV that's Rs 37,000 cheaper. Look at the marked digit." |
+| 0–5 s | Start recording, then load the page (or reload it) and hold. | The screen wakes from standby, 55P7L lights cell by cell, the customer's 55P6L label is set down on the shelf, and the amber marks draw around the fourth character. That takes about two seconds. | "A customer shows a TV that's Rs 37,000 cheaper. Look at the marked digit." |
 | 5–12 s | Scroll down slowly, about half a screen, and stop. | The label lifts over the glass. 55P and L disappear into the screen, the 6 lights up pink, and Rs 37,000 is struck through. | "Lay their label over ours. Same 55P, same L, but 7 and 6 are different TVs. That gap isn't a price match." |
 | 12–14 s | Scroll back to the top. Click **Replay a real Olostep check** (Recorded 12 Dec, 20:51 PKT). | The banner switches to "Recorded run from 12 Dec, 20:51 PKT, replayed." The trace plays the recorded calls. | "This is a real check we ran with Olostep earlier today, replayed without new credits." |
 | 14–26 s | Wait for "Different TV.", then scroll to **What Olostep read**. Click **Quotes** on the customer's link, then press Esc. | The ledger runs Lahore Centre → 55P7L → Rs 161,500, Urban Electronics → 55P6L → Rs 124,500 and ShandaarBuy → 55P7L → Rs 157,000. The quote shows the 6 with the amber mark. | "Olostep read each page. Here's the model and price it supplied, with the quote it came from." |
@@ -47,7 +47,7 @@ If the scroll in the second step overshoots, scroll back up: the label lifts off
 
 ## For the posts (organic reach)
 - The app generates a social preview card with the two displays with 55P7L and 55P6L, a "≠" between them and the amber mark on the fourth character. It is built at `/opengraph-image` from the same segment geometry as the app.
-- A silent phone-size capture of the opening, down and back up, is in [docs/qa/sig-poster-phone.mp4](qa/sig-poster-phone.mp4).
+- Silent captures of the power-on and the registration, down and back up, are in [docs/qa/sig-poster-desktop.mp4](qa/sig-poster-desktop.mp4) and [docs/qa/sig-poster-phone.mp4](qa/sig-poster-phone.mp4).
 - "Copy summary for manager" gives an internal plain-text handoff (prices, open checks, sources). It's handy for showing utility in the video, but keep it off the customer reply.
 
 ## Known limits
@@ -56,4 +56,4 @@ If the scroll in the second step overshoots, scroll back up: the label lifts off
 - Screenshot upload and model-code-only input are deferred.
 - Hosted live mode is disabled. Recorded checks and the market board work without a key.
 - The opening poster uses the bundled example's saved reference prices (55P7L Rs 161,500, 55P6L Rs 124,500). It's an illustration of the decision, not a live read; the recorded verdict is where Olostep's own reads are shown.
-- Frame rate was checked only in a software-rendered browser here. Check the opening scroll on the recording laptop before filming.
+- Frame rate was measured only in a software-rendered headless browser: 60 fps while wheel-scrolling the poster down and back up (median and 99th-percentile frame interval both about 16.7 ms). Check the opening scroll on the recording laptop before filming.

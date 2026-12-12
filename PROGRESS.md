@@ -270,3 +270,5 @@ Karem's creative brief ([#1](https://github.com/kadee99/pipore-ninjas/issues/1#i
 - **Removed:** the 3D TV, the bottom story, smooth scrolling and the custom cursor, plus the `three` and `lenis` dependencies.
 
 Server, parser, scanner, fixtures, API and calculations are unchanged. With live mode off: typecheck passed, 26 unit tests, the build, and 49/49 Playwright. No provider calls. The demo click path in [docs/demo.md](docs/demo.md) has been updated. Next owner: Karem/Codex, to review, merge and rehearse on the recording laptop. Main remains the fallback.
+
+Round two on #13, at Ahmad's request: the poster now powers on in about two seconds, with controls working throughout and no animation under reduced motion. The glass, label and shelf got material detail. The example cases became printed shelf tickets, with keyboard support. Software-rendered scrolling measured 60 fps. Typecheck passed, 26 unit tests, the build, and 50/50 Playwright. No provider calls.
