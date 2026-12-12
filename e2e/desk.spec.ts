@@ -358,3 +358,19 @@ test("a pending recheck locks both starts and replaces old calls with new usage"
   await expect(page.locator(".trace .calls li")).toHaveCount(0);
   await expect(submit).toBeEnabled();
 });
+
+test("a refused live check explains the credit limit and says nothing was charged", async ({ page }) => {
+  await page.route("**/api/estimate*", (r) => r.fulfill({ json: { liveEnabled: true, maxCredits: 112 } }));
+  await page.route("**/api/cases", (r) =>
+    r.fulfill({ status: 403, json: { code: "live_disabled", message: "Fetch a local estimate and check live settings.", retryable: false } }),
+  );
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Live check" }).click();
+  await page.getByRole("textbox", { name: "Our listing (Lahore Centre)" }).fill(STORE);
+  await page.getByRole("textbox", { name: "Customer's link" }).fill(COMP);
+  await page.getByRole("button", { name: "Check this claim" }).click();
+  const notice = page.locator(".notice[role=alert]");
+  await expect(notice).toContainText("Live check refused. No Olostep credits were used.");
+  await expect(notice).toContainText("MATCHKARO_CREDIT_LIMIT");
+  await expect(notice).not.toContainText("Fetch a local estimate");
+});
