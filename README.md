@@ -35,7 +35,9 @@ npm run build
 npm start
 ```
 
-Open [the local desk](http://127.0.0.1:3000), choose **Example** and press **Run the example**. Open a source, compare the two options, then try **Hold for manager** and switch the reply to Roman Urdu. The example uses illustrative data and makes zero Olostep calls.
+**Replay the actual investigation.** On [the local desk](http://127.0.0.1:3000), choose **Example**, select **TCL 55P7L vs 55P6L (recorded)** and run it. The banner shows 12 Dec, 20:51 PKT. The 10 historical calls cost zero credits to replay. In this later run, Map failed and the alternative store listing could not be verified. Only the Rs 4,500 comparison survived. The trace shows 102 estimated credits for the original investigation. Three calls lacked a credit report, so the total billed is unknown.
+
+**Explore both paths with illustrative data.** Open [the local desk](http://127.0.0.1:3000), choose **Example** and press **Run the example**. Open a source, compare the two options, then try **Hold for manager** and switch the reply to Roman Urdu. The example uses illustrative data and makes zero Olostep calls.
 
 For verification, run `npm run typecheck` and `npm test`. With the server running and Playwright Chromium installed, run `npm run e2e` in another terminal. Browser tests simulate provider responses.
 
@@ -52,14 +54,14 @@ Start with the [team checklist and credit controls](docs/credit-runbook.md). Fro
 
 1. If you have no existing configuration, copy `.env.example` to `.env.local` on the team machine. Enter one Olostep key there and set MATCHKARO_LIVE=1. Keep the server on loopback without tunnels or proxies. Restart after configuration changes.
 2. Start the production build with npm start. The app and capture script fetch `/api/estimate` to establish the HTTP-only session. Example mode requires no provider account.
-3. Optional paid capture with the reference pair — run `node scripts/capture.mjs --live` once. This makes a fresh check and saves the successful original stream privately in .local. Review and redact it before preparing a recorded example. A private marker guards against a second CLI run on the same links. The public picker currently includes only illustrative data.
+3. Optional paid capture with the reference pair — run `node scripts/capture.mjs --live` once. This makes a fresh check and saves the successful original stream privately in .local. Review and redact it before preparing a recorded example. A private marker guards against a second CLI run on the same links. The reference recording is already bundled, so skip this step to replay it.
 4. Budget up to 112 estimated credits per full check or recheck, including a possible fallback search. The default 500-credit estimate limit applies per server process and resets at restart. Check actual billing in Olostep. Never expose the server publicly with live mode enabled.
 
 Cases expire after one hour. Status, request keys and budgets are held in memory on a single process. Hosted live checks remain disabled. Live mode supports TCL TVs at Lahore Centre and the retailers listed in the input form.
 
 ## Recording a real check
 
-Use an existing private capture first. From the repository root, run `node scripts/make-replay.mjs .local/CASE.json --id tcl-55-recorded --title "TCL 55P7L vs 55P6L (recorded)"` with the actual private filename. The converter checks event order, source URLs and some sensitive fields. Manually inspect the generated JSON for sensitive text, identifiers, tracking data and unsupported claims before sharing it. Only commit the reviewed fixture and index. Rebuild and check the recording label, original time and usage. Replays make zero new Olostep requests.
+Use an existing private capture first. From the repository root, run `node scripts/make-replay.mjs .local/CASE.json --id tcl-55-new --title "TCL 55P7L vs 55P6L (recorded)"` with the actual private filename. The converter checks event order, source URLs and some sensitive fields. Manually inspect the generated JSON for sensitive text, identifiers, tracking data and unsupported claims before sharing it. Only commit the reviewed fixture and index. Rebuild and check the recording label, original time and usage. Replays make zero new Olostep requests.
 
 A same-model control can use [Lahore Centre](https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l) and [ShandaarBuy](https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv). Both pages must still identify the same TV. Expect two structured reads and one policy read if verified, an estimated 21 credits. The initial reservation still covers a possible mismatch.
 
