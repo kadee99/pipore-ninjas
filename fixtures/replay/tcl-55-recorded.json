@@ -1,0 +1,1121 @@
+{
+  "id": "tcl-55-recorded",
+  "title": "TCL 55P7L vs 55P6L (recorded)",
+  "capturedAt": "2026-12-12T15:51:58.553Z",
+  "events": [
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 0,
+      "type": "accepted",
+      "estimate": {
+        "maxCredits": 112
+      }
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 1,
+      "type": "stage",
+      "stage": "read",
+      "state": "started",
+      "elapsedMs": 0
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 2,
+      "type": "tool",
+      "callId": "c1",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 3,
+      "type": "tool",
+      "callId": "c2",
+      "tool": "structured_scrape",
+      "domain": "urbanelectronics.pk",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 4,
+      "type": "tool",
+      "callId": "c3",
+      "tool": "scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 1,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 5,
+      "type": "tool",
+      "callId": "c3",
+      "tool": "scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "ok",
+      "elapsedMs": 6504,
+      "creditsEstimated": 1,
+      "creditsReported": 1,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 6,
+      "type": "tool",
+      "callId": "c2",
+      "tool": "structured_scrape",
+      "domain": "urbanelectronics.pk",
+      "state": "ok",
+      "elapsedMs": 6716,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 7,
+      "type": "tool",
+      "callId": "c1",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "ok",
+      "elapsedMs": 8872,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 8,
+      "type": "stage",
+      "stage": "read",
+      "state": "done",
+      "elapsedMs": 8872
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 9,
+      "type": "stage",
+      "stage": "compare",
+      "state": "started",
+      "elapsedMs": 8872
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 10,
+      "type": "stage",
+      "stage": "compare",
+      "state": "done",
+      "elapsedMs": 8872
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 11,
+      "type": "stage",
+      "stage": "discover",
+      "state": "started",
+      "elapsedMs": 8872
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 12,
+      "type": "tool",
+      "callId": "c4",
+      "tool": "search",
+      "domain": "api.olostep.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 15,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 13,
+      "type": "tool",
+      "callId": "c5",
+      "tool": "map",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 1,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 14,
+      "type": "tool",
+      "callId": "c6",
+      "tool": "answers",
+      "domain": "api.olostep.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 20,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 15,
+      "type": "tool",
+      "callId": "c4",
+      "tool": "search",
+      "domain": "api.olostep.com",
+      "state": "ok",
+      "elapsedMs": 2368,
+      "creditsEstimated": 15,
+      "creditsReported": 15,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 16,
+      "type": "tool",
+      "callId": "c6",
+      "tool": "answers",
+      "domain": "api.olostep.com",
+      "state": "ok",
+      "elapsedMs": 14111,
+      "creditsEstimated": 20,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 17,
+      "type": "tool",
+      "callId": "c5",
+      "tool": "map",
+      "domain": "www.lahorecentre.com",
+      "state": "failed",
+      "elapsedMs": 16011,
+      "creditsEstimated": 1,
+      "summary": "Source unavailable"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 18,
+      "type": "tool",
+      "callId": "c7",
+      "tool": "search",
+      "domain": "api.olostep.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 15,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 19,
+      "type": "tool",
+      "callId": "c7",
+      "tool": "search",
+      "domain": "api.olostep.com",
+      "state": "ok",
+      "elapsedMs": 2507,
+      "creditsEstimated": 15,
+      "creditsReported": 15,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 20,
+      "type": "stage",
+      "stage": "discover",
+      "state": "done",
+      "elapsedMs": 27391
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 21,
+      "type": "stage",
+      "stage": "verify",
+      "state": "started",
+      "elapsedMs": 27391
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 22,
+      "type": "tool",
+      "callId": "c8",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 23,
+      "type": "tool",
+      "callId": "c9",
+      "tool": "structured_scrape",
+      "domain": "shandaarbuy.pk",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 24,
+      "type": "tool",
+      "callId": "c10",
+      "tool": "structured_scrape",
+      "domain": "rafielectronics.com.pk",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 25,
+      "type": "tool",
+      "callId": "c9",
+      "tool": "structured_scrape",
+      "domain": "shandaarbuy.pk",
+      "state": "ok",
+      "elapsedMs": 4780,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 26,
+      "type": "tool",
+      "callId": "c8",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "ok",
+      "elapsedMs": 5118,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 27,
+      "type": "tool",
+      "callId": "c10",
+      "tool": "structured_scrape",
+      "domain": "rafielectronics.com.pk",
+      "state": "failed",
+      "elapsedMs": 16009,
+      "creditsEstimated": 10,
+      "summary": "Source unavailable"
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 28,
+      "type": "stage",
+      "stage": "verify",
+      "state": "done",
+      "elapsedMs": 43401
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 29,
+      "type": "stage",
+      "stage": "review",
+      "state": "started",
+      "elapsedMs": 43401
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 30,
+      "type": "stage",
+      "stage": "review",
+      "state": "done",
+      "elapsedMs": 43418
+    },
+    {
+      "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+      "mode": "live",
+      "provenance": null,
+      "seq": 31,
+      "type": "result",
+      "result": {
+        "caseId": "fce41ef2-6a0c-4b8f-a520-da671cf2e7e5",
+        "mode": "live",
+        "provenance": null,
+        "resultVersion": 1,
+        "identity": "different",
+        "crossModelGapPkr": 37000,
+        "modelDiff": {
+          "store": "55P7L",
+          "competitor": "55P6L",
+          "diffIndexes": [
+            3
+          ]
+        },
+        "offers": [
+          {
+            "id": "offer-c1",
+            "role": "store",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "seller": "Lahore Centre",
+            "domain": "lahorecentre.com",
+            "title": {
+              "value": "TCL 55\" 4K QLED TV 55P7L",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-title"
+              ]
+            },
+            "modelRaw": {
+              "value": "55P7L",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-modelRaw"
+              ]
+            },
+            "modelNormalized": {
+              "value": "55P7L",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-modelNormalized"
+              ]
+            },
+            "brand": {
+              "value": "TCL",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-brand"
+              ]
+            },
+            "color": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "features": {
+              "value": [
+                "QLED",
+                "4K"
+              ],
+              "status": "verified",
+              "evidenceIds": [
+                "c1-features"
+              ]
+            },
+            "sizeInches": {
+              "value": 55,
+              "status": "verified",
+              "evidenceIds": [
+                "c1-sizeInches"
+              ]
+            },
+            "pricePkr": {
+              "value": 161500,
+              "status": "verified",
+              "evidenceIds": [
+                "c1-pricePkr"
+              ]
+            },
+            "priceKind": {
+              "value": "cash",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-priceKind"
+              ]
+            },
+            "stock": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "authorization": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "exclusions": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "checkedAt": "2026-12-12T15:51:24.022Z"
+          },
+          {
+            "id": "offer-c2",
+            "role": "competitor",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "seller": "Urban Electronics",
+            "domain": "urbanelectronics.pk",
+            "title": {
+              "value": "TCL 55P6L 55-Inch 4K UHD Google TV",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-title"
+              ]
+            },
+            "modelRaw": {
+              "value": "55P6L",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-modelRaw"
+              ]
+            },
+            "modelNormalized": {
+              "value": "55P6L",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-modelNormalized"
+              ]
+            },
+            "brand": {
+              "value": "TCL",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-brand"
+              ]
+            },
+            "color": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "features": {
+              "value": [
+                "4K",
+                "Google TV"
+              ],
+              "status": "verified",
+              "evidenceIds": [
+                "c2-features"
+              ]
+            },
+            "sizeInches": {
+              "value": 55,
+              "status": "verified",
+              "evidenceIds": [
+                "c2-sizeInches"
+              ]
+            },
+            "pricePkr": {
+              "value": 124500,
+              "status": "verified",
+              "evidenceIds": [
+                "c2-pricePkr"
+              ]
+            },
+            "priceKind": {
+              "value": "cash",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-priceKind"
+              ]
+            },
+            "stock": {
+              "value": "call_to_confirm",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-stock"
+              ]
+            },
+            "authorization": {
+              "value": "claimed_only",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-authorization"
+              ]
+            },
+            "exclusions": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "checkedAt": "2026-12-12T15:51:21.869Z"
+          },
+          {
+            "id": "offer-c9",
+            "role": "competitor",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "seller": "ShandaarBuy",
+            "domain": "shandaarbuy.pk",
+            "title": {
+              "value": "TCL 55\" P7L 4K QLED Google TV",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-title"
+              ]
+            },
+            "modelRaw": {
+              "value": "55\" P7L",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-modelRaw"
+              ]
+            },
+            "modelNormalized": {
+              "value": "55P7L",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-modelNormalized"
+              ]
+            },
+            "brand": {
+              "value": "TCL",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-brand"
+              ]
+            },
+            "color": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "features": {
+              "value": [
+                "QLED",
+                "4K",
+                "Google TV"
+              ],
+              "status": "verified",
+              "evidenceIds": [
+                "c9-features"
+              ]
+            },
+            "sizeInches": {
+              "value": 55,
+              "status": "verified",
+              "evidenceIds": [
+                "c9-sizeInches"
+              ]
+            },
+            "pricePkr": {
+              "value": 157000,
+              "status": "verified",
+              "evidenceIds": [
+                "c9-pricePkr"
+              ]
+            },
+            "priceKind": {
+              "value": "cash",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-priceKind"
+              ]
+            },
+            "stock": {
+              "value": "in_stock",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-stock"
+              ]
+            },
+            "authorization": {
+              "value": "claimed_only",
+              "status": "verified",
+              "evidenceIds": [
+                "c9-authorization"
+              ]
+            },
+            "exclusions": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "checkedAt": "2026-12-12T15:51:47.321Z"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "c3-variant",
+            "field": "policy.variant",
+            "excerpt": "- The product must be the same brand, model, size, color, and have the same features as the one we offer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T15:51:21.656Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-stock",
+            "field": "policy.stock",
+            "excerpt": "- The lower-priced item must be currently in stock and available for immediate purchase from a reputable retailer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T15:51:21.656Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-authorization",
+            "field": "policy.authorization",
+            "excerpt": "- For online price matches, the competitor's website must be an authorized retailer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T15:51:21.656Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-exclusions",
+            "field": "policy.exclusions",
+            "excerpt": "- We do not price match clearance, closeout, liquidation sales, or limited quantity offers.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T15:51:21.656Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-price",
+            "field": "policy.price",
+            "excerpt": "- If you find an identical product available at a lower price from a competitor, we will match that price.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T15:51:21.656Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c1-pricePkr",
+            "offerId": "offer-c1",
+            "field": "pricePkr",
+            "excerpt": "Rs.161,500",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-title",
+            "offerId": "offer-c1",
+            "field": "title",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-modelRaw",
+            "offerId": "offer-c1",
+            "field": "modelRaw",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-modelNormalized",
+            "offerId": "offer-c1",
+            "field": "modelNormalized",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-sizeInches",
+            "offerId": "offer-c1",
+            "field": "sizeInches",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-brand",
+            "offerId": "offer-c1",
+            "field": "brand",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-priceKind",
+            "offerId": "offer-c1",
+            "field": "priceKind",
+            "excerpt": "Rs.161,500",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-features",
+            "offerId": "offer-c1",
+            "field": "features",
+            "excerpt": "TCL 55\" 4K QLED TV 55P7L",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-55-4k-qled-tv-55p7l",
+            "capturedAt": "2026-12-12T15:51:24.022Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c2-pricePkr",
+            "offerId": "offer-c2",
+            "field": "pricePkr",
+            "excerpt": "₨ 124,500.00",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-title",
+            "offerId": "offer-c2",
+            "field": "title",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-modelRaw",
+            "offerId": "offer-c2",
+            "field": "modelRaw",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-modelNormalized",
+            "offerId": "offer-c2",
+            "field": "modelNormalized",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-sizeInches",
+            "offerId": "offer-c2",
+            "field": "sizeInches",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-brand",
+            "offerId": "offer-c2",
+            "field": "brand",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-priceKind",
+            "offerId": "offer-c2",
+            "field": "priceKind",
+            "excerpt": "₨ 124,500.00",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-features",
+            "offerId": "offer-c2",
+            "field": "features",
+            "excerpt": "TCL 55P6L 55-Inch 4K UHD Google TV",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-stock",
+            "offerId": "offer-c2",
+            "field": "stock",
+            "excerpt": "2 years official TCL warranty. Free delivery in Lahore. Call or WhatsApp   to confirm today’s price and stock.",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-authorization",
+            "offerId": "offer-c2",
+            "field": "authorization",
+            "excerpt": "TCL 55P6L price in Pakistan: Rs 124,500 at Authorized TCL Center, Lahore.",
+            "sourceUrl": "https://urbanelectronics.pk/product/tcl-55p6l-price-in-pakistan/",
+            "capturedAt": "2026-12-12T15:51:21.869Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c9-pricePkr",
+            "offerId": "offer-c9",
+            "field": "pricePkr",
+            "excerpt": "Rs.157,000.00",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-title",
+            "offerId": "offer-c9",
+            "field": "title",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-modelRaw",
+            "offerId": "offer-c9",
+            "field": "modelRaw",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-modelNormalized",
+            "offerId": "offer-c9",
+            "field": "modelNormalized",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-sizeInches",
+            "offerId": "offer-c9",
+            "field": "sizeInches",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-brand",
+            "offerId": "offer-c9",
+            "field": "brand",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-priceKind",
+            "offerId": "offer-c9",
+            "field": "priceKind",
+            "excerpt": "Rs.157,000.00",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-features",
+            "offerId": "offer-c9",
+            "field": "features",
+            "excerpt": "TCL 55\" P7L 4K QLED Google TV",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-stock",
+            "offerId": "offer-c9",
+            "field": "stock",
+            "excerpt": "Availability: In Stock",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          },
+          {
+            "id": "c9-authorization",
+            "offerId": "offer-c9",
+            "field": "authorization",
+            "excerpt": "- Sold by: ShandaarBuy (authorised dealer)",
+            "sourceUrl": "https://shandaarbuy.pk/products/tcl-55-p7l-4k-qled-google-tv",
+            "capturedAt": "2026-12-12T15:51:47.321Z",
+            "tool": "structured_scrape",
+            "callId": "c9"
+          }
+        ],
+        "paths": [
+          {
+            "id": "keep_model",
+            "kind": "keep_model",
+            "storeOfferId": "offer-c1",
+            "competitorOfferId": "offer-c9",
+            "gapPkr": 4500,
+            "adjustmentPkr": null,
+            "decision": "needs_review",
+            "policyChecks": [
+              {
+                "id": "identical_model",
+                "label": "Confirm model code",
+                "status": "pass",
+                "clauseExcerpt": "",
+                "evidenceIds": [
+                  "c1-modelRaw",
+                  "c9-modelRaw"
+                ]
+              },
+              {
+                "id": "variant",
+                "label": "Check exact size, color and features",
+                "status": "unknown",
+                "clauseExcerpt": "- The product must be the same brand, model, size, color, and have the same features as the one we offer.",
+                "evidenceIds": [
+                  "c3-variant"
+                ]
+              },
+              {
+                "id": "price",
+                "label": "Verify a lower cash price",
+                "status": "pass",
+                "clauseExcerpt": "- If you find an identical product available at a lower price from a competitor, we will match that price.",
+                "evidenceIds": [
+                  "c1-pricePkr",
+                  "c9-pricePkr",
+                  "c3-price"
+                ]
+              },
+              {
+                "id": "stock",
+                "label": "Confirm immediate availability",
+                "status": "pass",
+                "clauseExcerpt": "- The lower-priced item must be currently in stock and available for immediate purchase from a reputable retailer.",
+                "evidenceIds": [
+                  "c9-stock",
+                  "c3-stock"
+                ]
+              },
+              {
+                "id": "authorization",
+                "label": "Verify seller with manufacturer",
+                "status": "unknown",
+                "clauseExcerpt": "- For online price matches, the competitor's website must be an authorized retailer.",
+                "evidenceIds": [
+                  "c9-authorization",
+                  "c3-authorization"
+                ]
+              },
+              {
+                "id": "exclusions",
+                "label": "Check exclusions and stacking",
+                "status": "unknown",
+                "clauseExcerpt": "- We do not price match clearance, closeout, liquidation sales, or limited quantity offers.",
+                "evidenceIds": [
+                  "c3-exclusions"
+                ]
+              }
+            ],
+            "unresolved": [
+              "Check exact size, color and features",
+              "Verify seller with manufacturer",
+              "Check exclusions and stacking"
+            ],
+            "reasonCodes": [
+              "variant",
+              "authorization",
+              "exclusions"
+            ]
+          }
+        ],
+        "warnings": [
+          "Map unavailable. Coverage is partial.",
+          "Discarded an unverified listing from www.lahorecentre.com",
+          "Discarded an unverified listing from rafielectronics.com.pk",
+          "No verified store alternative found."
+        ],
+        "usage": {
+          "creditsEstimated": 102,
+          "creditsReported": null,
+          "calls": 10,
+          "elapsedMs": 43418
+        },
+        "startedAt": "2026-12-12T15:51:15.150Z",
+        "finishedAt": "2026-12-12T15:51:58.553Z"
+      }
+    }
+  ]
+}
