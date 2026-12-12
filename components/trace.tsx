@@ -1,0 +1,151 @@
+"use client";
+import { useMemo, useState } from "react";
+import type { CaseResult, ProgressEvent as EventSchema, Stage } from "@/shared/contract";
+import { seconds, stages, toolText } from "./format";
+import type { Mode, Phase } from "./desk";
+
+type ToolEvent = Extract<EventSchema, { type: "tool" }>;
+type Props = { events: EventSchema[]; result: CaseResult | null; phase: Phase; mode: Mode; onEvidence: (ids: string[]) => void };
+
+export function Trace({ events, result, phase, mode, onEvidence }: Props) {
+  const [open, setOpen] = useState(false);
+
+  // One row per Olostep call, updated in place as its state changes.
+  const calls = useMemo(() => {
+    const byId = new Map<string, ToolEvent>();
+    for (const e of events) if (e.type === "tool") byId.set(e.callId, e);
+    return [...byId.values()];
+  }, [events]);
+
+  const stageState = useMemo(() => {
+    const s = new Map<Stage, "started" | "done" | "failed">();
+    for (const e of events) if (e.type === "stage") s.set(e.stage, e.state);
+    return s;
+  }, [events]);
+
+  const evidenceByCall = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const ev of result?.evidence ?? []) m.set(ev.callId, [...(m.get(ev.callId) ?? []), ev.id]);
+    return m;
+  }, [result]);
+
+  const illustrative = mode === "replay" && (result?.provenance ?? "illustrative") === "illustrative";
+  const running = phase === "running" || phase === "recovering";
+  const estimated = calls.reduce((n, c) => n + c.creditsEstimated, 0);
+  const reportedAll = calls.length > 0 && calls.every((c) => c.creditsReported !== undefined);
+  const reported = calls.reduce((n, c) => n + (c.creditsReported ?? 0), 0);
+
+  return (
+    <aside className="trace" aria-labelledby="trace-title" data-open={open || running || undefined}>
+      <button type="button" className="trace-toggle" aria-expanded={open || running} onClick={() => setOpen((v) => !v)}>
+        <span id="trace-title">Agent trace</span>
+        <span className="trace-count">
+          {illustrative ? "example, no calls" : calls.length === 1 ? "1 Olostep call" : `${calls.length} Olostep calls`}
+        </span>
+      </button>
+
+      <div className="trace-body">
+        {illustrative ? (
+          <Outline />
+        ) : (
+          <>
+            <ol className="stages" aria-label="Investigation stages">
+              {stages.map((s) => (
+                <li key={s.id} data-state={stageState.get(s.id) ?? "pending"}>
+                  <span>{s.label}</span>
+                  <span className="sr-only">{stageWord(stageState.get(s.id))}</span>
+                </li>
+              ))}
+            </ol>
+
+            {calls.length === 0 ? (
+              <p className="trace-empty">
+                {running ? "Waiting for the first Olostep call…" : "Every source the agent reads will appear here as it happens."}
+              </p>
+            ) : (
+              <ul className="calls" aria-live="polite">
+                {calls.map((c) => {
+                  const ids = evidenceByCall.get(c.callId) ?? [];
+                  return (
+                    <li key={c.callId} data-state={c.state}>
+                      <span className="call-glyph" aria-hidden />
+                      <div>
+                        <p className="call-what">
+                          {toolText[c.tool]} <span className="call-domain">{c.domain}</span>
+                        </p>
+                        <p className="call-meta">
+                          {callWord(c.state)}. {c.summary}. {seconds(c.elapsedMs)}.{" "}
+                          {c.creditsReported !== undefined
+                            ? `${c.creditsReported} credits billed`
+                            : `up to ${c.creditsEstimated} credits`}
+                          .
+                        </p>
+                        {ids.length > 0 && (
+                          <button type="button" className="link" onClick={() => onEvidence(ids)}>
+                            {ids.length === 1 ? "1 fact from this call" : `${ids.length} facts from this call`}
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {(calls.length > 0 || result) && (
+              <dl className="usage">
+                <div>
+                  <dt>Calls</dt>
+                  <dd>{result?.usage.calls ?? calls.length}</dd>
+                </div>
+                <div>
+                  <dt>Credits billed</dt>
+                  <dd>
+                    {result
+                      ? result.usage.creditsReported ?? "Not reported"
+                      : reportedAll
+                        ? reported
+                        : "Pending"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Estimated</dt>
+                  <dd>{result?.usage.creditsEstimated ?? estimated}</dd>
+                </div>
+                {result && (
+                  <div>
+                    <dt>Time</dt>
+                    <dd>{seconds(result.usage.elapsedMs)}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function Outline() {
+  return (
+    <div className="plan">
+      <p className="trace-empty">
+        This example has no agent run, so nothing is shown as completed. On a live check, each Olostep call appears here as
+        it happens, with its source, time and credits.
+      </p>
+      <p className="plan-title">What a live check does</p>
+      <ol>
+        <li>Reads both product pages with Olostep Scrape.</li>
+        <li>Compares the exact model codes.</li>
+        <li>If they differ, searches other retailers for our model and scans our catalogue for theirs.</li>
+        <li>Reads only the shortlisted listings.</li>
+        <li>Checks each option against the store&apos;s price-match policy.</li>
+      </ol>
+    </div>
+  );
+}
+
+const stageWord = (s?: string) => (s === "done" ? "done" : s === "failed" ? "failed" : s === "started" ? "in progress" : "not started");
+const callWord = (s: ToolEvent["state"]) =>
+  s === "ok" ? "Done" : s === "failed" ? "Failed" : s === "skipped" ? "Skipped" : "Running";

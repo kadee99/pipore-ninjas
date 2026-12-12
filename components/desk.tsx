@@ -1,0 +1,243 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CaseInput, CaseResult, SafeError, ProgressEvent as EventSchema } from "@/shared/contract";
+import { changeCase, fetchEstimate, fetchReplays, lookupCase, runCase, type Estimate, type Replay } from "./api";
+import { CheckForm } from "./check-form";
+import { Verdict } from "./verdict";
+import { Paths } from "./paths";
+import { Trace } from "./trace";
+import { Reply } from "./reply";
+import { EvidenceDrawer } from "./evidence";
+import { Notice } from "./notice";
+
+export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
+export type Mode = CaseInput["mode"];
+
+const POLL_MS = 2000;
+const POLL_LIMIT = 75; // about 2.5 minutes, then hand control back to the salesperson
+
+export function Desk() {
+  const [estimate, setEstimate] = useState<Estimate | null | undefined>(undefined);
+  const [replays, setReplays] = useState<Replay[] | undefined>(undefined);
+  const [mode, setMode] = useState<Mode>("replay");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [runMode, setRunMode] = useState<Mode>("replay");
+  const [events, setEvents] = useState<EventSchema[]>([]);
+  const [result, setResult] = useState<CaseResult | null>(null);
+  const [error, setError] = useState<SafeError | null>(null);
+  const [caseId, setCaseId] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState<string[] | "all" | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+
+  const inFlight = useRef(false); // guards double taps before React re-renders
+  const pollToken = useRef(0);
+
+  useEffect(() => {
+    // The estimate call also establishes the session cookie needed for live checks.
+    fetchEstimate().then(setEstimate);
+    fetchReplays().then(setReplays);
+    return () => {
+      pollToken.current++;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (mode === "live" && estimate && !estimate.liveEnabled) setMode("replay");
+  }, [estimate, mode]);
+
+  const poll = useCallback(async (by: { caseId: string } | { key: string }) => {
+    const token = ++pollToken.current;
+    setPhase("recovering");
+    for (let i = 0; i < POLL_LIMIT; i++) {
+      await new Promise((r) => setTimeout(r, POLL_MS));
+      if (token !== pollToken.current) return;
+      const out = await lookupCase(by);
+      if (token !== pollToken.current) return;
+      if (out.kind === "expired") {
+        setPhase("expired");
+        return;
+      }
+      if (out.kind === "status") {
+        const s = out.status;
+        setCaseId(s.caseId);
+        if (s.status === "complete") {
+          setResult(s.result);
+          setPhase("done");
+          return;
+        }
+        if (s.status === "failed") {
+          setError(s.error);
+          if (s.error.partial) setResult(s.error.partial);
+          setPhase("failed");
+          return;
+        }
+        if ("key" in by) by = { caseId: s.caseId };
+      }
+    }
+    setError({
+      code: "timeout",
+      message: "The check is taking longer than expected. Its evidence is kept on the server. Start a new check only if the customer is still waiting.",
+      retryable: false,
+    });
+    setPhase("failed");
+  }, []);
+
+  const start = useCallback(
+    async (input: CaseInput) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      pollToken.current++;
+      const key = crypto.randomUUID(); // one key per submission; a double tap reuses nothing new
+      setRunMode(input.mode);
+      setPhase("running");
+      setEvents([]);
+      setResult(null);
+      setError(null);
+      setCaseId(null);
+      setActionError(null);
+      try {
+        const out = await runCase(input, key, (event) => {
+          setCaseId(event.caseId);
+          setEvents((prev) => [...prev, event]);
+        });
+        if (out.kind === "result") {
+          setResult(out.result);
+          setPhase("done");
+        } else if (out.kind === "error" || out.kind === "rejected") {
+          setError(out.error);
+          if (out.error.partial) setResult(out.error.partial);
+          setPhase("failed");
+        } else {
+          // Never re-POST a paid request. Recover by case id, or by the original key.
+          void poll(out.caseId ? { caseId: out.caseId } : { key });
+        }
+      } finally {
+        inFlight.current = false;
+      }
+    },
+    [poll],
+  );
+
+  const hold = useCallback(
+    async (pathId: string) => {
+      if (!result || !caseId || busyAction) return;
+      setBusyAction("hold:" + pathId);
+      setActionError(null);
+      const out = await changeCase(caseId, "review", { pathId, resultVersion: result.resultVersion, action: "hold" });
+      if (out.ok) setResult(out.result);
+      else setActionError(out.status === 404 ? "This session expired. Start a new check to continue." : out.error.message);
+      setBusyAction(null);
+    },
+    [result, caseId, busyAction],
+  );
+
+  const recheck = useCallback(async () => {
+    if (!result || !caseId || busyAction || result.mode !== "live") return;
+    const pathId = result.paths[0]?.id;
+    if (!pathId) return;
+    setBusyAction("recheck");
+    setActionError(null);
+    const out = await changeCase(caseId, "recheck", { pathId, resultVersion: result.resultVersion });
+    if (out.ok) setResult(out.result);
+    else if (out.error.code === "stale_result") {
+      const fresh = await lookupCase({ caseId });
+      if (fresh.kind === "status" && fresh.status.status === "complete") setResult(fresh.status.result);
+      setActionError("This case changed since you opened it. The latest version is shown.");
+    } else setActionError(out.status === 404 ? "This session expired. Start a new check to continue." : out.error.message);
+    setBusyAction(null);
+  }, [result, caseId, busyAction]);
+
+  const reset = () => {
+    pollToken.current++;
+    setPhase("idle");
+    setEvents([]);
+    setResult(null);
+    setError(null);
+    setCaseId(null);
+    setActionError(null);
+  };
+
+  const shownMode: Mode = phase === "idle" ? mode : runMode;
+  const provenance = result?.provenance ?? (shownMode === "replay" ? "illustrative" : null);
+  const running = phase === "running" || phase === "recovering";
+
+  return (
+    <div className="shell" data-mode={shownMode}>
+      <ModeBanner mode={shownMode} provenance={provenance} capturedAt={result?.finishedAt ?? null} />
+      <header className="top">
+        <a className="wordmark" href="/" aria-label="MatchKaro home">
+          Match<span>Karo</span>
+        </a>
+        <p className="top-note">Price-match checks for the showroom floor</p>
+      </header>
+
+      <div className="layout">
+        <main className="main" id="main">
+          <section className="intro" aria-labelledby="ask">
+            <h1 id="ask">What did the customer show you?</h1>
+            <p className="lede">
+              Paste our listing and the customer&apos;s link. MatchKaro reads both pages with Olostep, checks whether it is
+              the same TV and lays out the honest ways to keep the sale.
+            </p>
+            <CheckForm
+              mode={mode}
+              onMode={setMode}
+              estimate={estimate}
+              replays={replays}
+              disabled={running}
+              onSubmit={start}
+            />
+          </section>
+
+          <Verdict result={result} phase={phase} onEvidence={setDrawer} />
+
+          <Notice phase={phase} error={error} onReset={reset} />
+
+          {result && result.paths.length > 0 && (
+            <Paths
+              result={result}
+              busyAction={busyAction}
+              actionError={actionError}
+              maxCredits={estimate?.maxCredits ?? null}
+              onHold={hold}
+              onRecheck={recheck}
+              onEvidence={setDrawer}
+            />
+          )}
+
+          {result && <Reply result={result} />}
+        </main>
+
+        <Trace events={events} result={result} phase={phase} mode={shownMode} onEvidence={setDrawer} />
+      </div>
+
+      <footer className="foot">
+        <p>
+          Built by Pipore Ninjas for Olostep Agents at Work, Lahore. Product pages are read with{" "}
+          <a href="https://www.olostep.com" target="_blank" rel="noopener noreferrer">Olostep</a>. An independent proposal
+          built around Lahore Centre&apos;s public price-match policy, not affiliated with the store.
+        </p>
+        <a href="https://github.com/kadee99/pipore-ninjas" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </footer>
+
+      <EvidenceDrawer result={result} open={drawer} onClose={() => setDrawer(null)} onShowAll={() => setDrawer("all")} />
+    </div>
+  );
+}
+
+function ModeBanner({ mode, provenance, capturedAt }: { mode: Mode; provenance: string | null; capturedAt: string | null }) {
+  if (mode === "live")
+    return (
+      <div className="banner banner-live" role="status">
+        <span className="dot" aria-hidden /> Live check. Figures come from pages read just now.
+      </div>
+    );
+  return (
+    <div className="banner banner-example" role="status">
+      {provenance === "recorded" && capturedAt
+        ? "Recorded run, replayed. Not a live check."
+        : "Example data. Saved page observations, not a live check. No Olostep calls are made."}
+    </div>
+  );
+}
