@@ -218,6 +218,7 @@ html {
 /* ---------- Landing: the showroom TV ---------- */
 
 .tv {
+  --fp: 0;
   /* One screen pinned under the mode banner, plus the scroll that drives the dive. The sheet
      below overlaps the pinned screen, so the page is already rising while the camera moves in.
      svh keeps the height steady while a phone's address bar slides away. */
@@ -270,7 +271,11 @@ html {
   right: max(4vw, calc((100vw - 1400px) / 2 + 48px));
   top: 50%;
   width: min(50vw, 760px);
-  transform: translateY(-58%) perspective(1600px) rotateY(-9deg);
+  transform: translate(
+      calc(var(--fp) * (max(4vw, (100vw - 1400px) / 2 + 48px) + min(50vw, 760px) / 2 - 50vw)),
+      calc(-58% + var(--fp) * 14%)
+    )
+    perspective(1600px) rotateY(calc(-9deg * (1 - var(--fp)))) scale(calc(1 + var(--fp) * 0.9));
   padding: 10px;
   border-radius: 14px;
   background: linear-gradient(160deg, #23292c, #0a0c0d 60%);
@@ -319,7 +324,7 @@ html {
     right: 18px;
     top: 13%;
     width: auto;
-    transform: none;
+    transform: translateY(calc(var(--fp) * 12svh)) scale(calc(1 + var(--fp) * 0.35));
   }
 }
 .tv-overlay {
@@ -1903,5 +1908,639 @@ html[data-reveal="on"] [data-reveal].in::before {
   .drawer * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Market board: the phone detail sheet holds the list still underneath it. */
+@media (max-width: 959px) {
+  html[data-sheet="open"] {
+    overflow: hidden;
+  }
+}
+
+/* Hero: the other two ways in, one tap each. */
+.tv-nav a {
+  color: #ffbf48;
+  font-weight: 650;
+  font-size: clamp(13px, 3.6vw, 16px);
+  text-decoration: none;
+  padding: 8px 2px;
+  box-shadow: inset 0 -2px 0 rgba(255, 191, 72, 0.55);
+  transition: box-shadow 0.18s var(--ease), color 0.18s var(--ease);
+}
+.tv-nav a:hover {
+  color: #ffd27a;
+  box-shadow: inset 0 -2px 0 #ffd27a;
+}
+.hero-quick {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  max-width: 560px;
+}
+.hero-quick a,
+.hero-quick button {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 0 8px 14px;
+  color: var(--glass-ink);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 2px 0 rgba(255, 176, 32, 0.55);
+  transition: box-shadow 0.18s var(--ease);
+  font: inherit;
+}
+.hero-quick a:hover,
+.hero-quick button:hover:not(:disabled) {
+  box-shadow: inset 3px 0 var(--led);
+}
+.hero-quick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hq-k {
+  font-weight: 650;
+  font-size: 15px;
+  color: #fff;
+}
+.hq-v {
+  font-size: 13px;
+  color: var(--glass-ink-2);
+}
+.tv .hero-quick :focus-visible {
+  outline: 3px solid var(--led);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .hero-quick {
+    margin-top: 12px;
+    gap: 2px 18px;
+  }
+  .hq-v {
+    display: none;
+  }
+}
+
+/* ---------- Final pass: tighter scale for a sales floor ----------
+   The verdict stays the loudest thing on the page; section titles step back so the
+   decision, evidence and actions sit closer together. */
+.main {
+  gap: clamp(34px, 4.5vw, 56px);
+  padding-top: clamp(22px, 3vw, 40px);
+}
+.intro .ask {
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  line-height: 1.02;
+}
+.lede {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.check {
+  margin-top: 20px;
+}
+.section-head {
+  margin-bottom: 18px;
+  gap: 6px;
+}
+.section-head h2 {
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+  letter-spacing: -0.03em;
+}
+.section-head p {
+  font-size: 16px;
+}
+.path-list {
+  border-radius: 14px;
+  box-shadow: inset 0 3px 0 var(--ink);
+}
+.path {
+  padding: clamp(18px, 2.4vw, 26px);
+  gap: 14px;
+}
+.path h3 {
+  font-size: clamp(1.3rem, 1.9vw, 1.55rem);
+}
+
+/* Evidence drawer: one quote per line of a page, set as a quotation, not a box. */
+.ev blockquote {
+  margin: 6px 0 6px;
+  padding: 2px 0 2px 14px;
+  background: none;
+  border-radius: 0;
+  box-shadow: inset 3px 0 var(--led);
+  font-size: 15.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.ev-field {
+  font-size: 13px;
+}
+
+/* =====================================================================
+   Motion layer. Every rule below is decoration on top of a page that
+   already works; reduced motion and touch screens get the still page.
+   ===================================================================== */
+
+/* Kinetic headlines: letters rise in, then thicken and narrow under the pointer like a lens. */
+[data-kinetic] .k-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+[data-kinetic] .k-l {
+  display: inline-block;
+  --f: 0;
+  font-variation-settings: "wght" calc(720 + 80 * var(--f)), "wdth" calc(100 - 24 * var(--f));
+  color: color-mix(in oklab, currentColor, var(--led) calc(var(--f) * 85%));
+  transition: font-variation-settings 0.18s linear, color 0.18s linear;
+}
+.hero-title .k-w,
+.hero-title .k-l {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title .k-l {
+    animation: k-rise 0.95s var(--ease) both;
+    animation-delay: calc(0.12s + var(--i) * 16ms);
+  }
+  .foot-line .k-l {
+    opacity: 0;
+  }
+  .foot-line.in .k-l {
+    opacity: 1;
+    animation: k-rise 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 14ms);
+  }
+}
+@keyframes k-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(6deg);
+  }
+}
+
+/* Cursor: an exact dot and a ring that trails it; it grows over anything you can press. */
+.cur-dot,
+.cur-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.cur-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.cur-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #fff;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s linear, width 0.28s var(--ease), height 0.28s var(--ease), margin 0.28s var(--ease),
+    background 0.2s linear, border-color 0.2s linear;
+}
+html[data-cur-visible="1"] .cur-dot,
+html[data-cur-visible="1"] .cur-ring {
+  opacity: 1;
+}
+html[data-cur-state="action"] .cur-ring {
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  background: rgba(255, 176, 32, 0.16);
+  border-color: var(--led);
+  mix-blend-mode: normal;
+}
+html[data-cur-state="action"] .cur-dot {
+  background: var(--led);
+  mix-blend-mode: normal;
+}
+html[data-cur-state="text"] .cur-ring,
+html[data-cur-state="text"] .cur-dot {
+  opacity: 0;
+}
+html[data-cur-down] .cur-ring {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+html[data-cursor="on"],
+html[data-cursor="on"] :is(a, button, label, summary, [role="button"]) {
+  cursor: none;
+}
+html[data-cursor="on"] :is(input:not([type="file"]), textarea, select) {
+  cursor: text;
+}
+html[data-cursor="on"] select {
+  cursor: pointer;
+}
+[data-magnet] {
+  transition: transform 0.35s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  will-change: transform;
+}
+
+/* Page to page: the wordmark stays put while the page wipes up. */
+@view-transition {
+  navigation: auto;
+}
+.tv-top .wordmark {
+  view-transition-name: mk-brand;
+}
+::view-transition-old(root) {
+  animation: vt-out 0.45s var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.65s var(--ease) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4%) scale(0.985);
+  }
+}
+@keyframes vt-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Scroll-driven: a progress line on the desk, section titles that lift into place,
+   and the closing line that fills in as you reach it. */
+@supports (animation-timeline: scroll()) {
+  .shell::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 80;
+    background: var(--led);
+    box-shadow: 0 0 10px rgba(255, 176, 32, 0.7);
+    transform-origin: 0 50%;
+    animation: mk-progress linear both;
+    animation-timeline: scroll(root);
+    pointer-events: none;
+  }
+  @keyframes mk-progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-head h2,
+    .intro .ask {
+      animation: head-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes head-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(28px);
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Light surfaces: the lens warms to a deeper amber that keeps contrast on paper. */
+.intro .ask[data-kinetic] .k-l {
+  color: color-mix(in oklab, currentColor, #a86400 calc(var(--f) * 80%));
+}
+
+/* Film grain on the dark surfaces, so the glass reads as a material and not a flat fill. */
+.tv-sticky::before,
+.foot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.foot {
+  position: relative;
+}
+.foot-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* The one-digit story: a pinned scene between the desk and the footer. The scroll scrubs
+   --p (0..1), --m (the 7 turning into a 6) and --z (the code stepping back for the paths). */
+.story {
+  --p: 0;
+  --m: 0;
+  --z: 0;
+  position: relative;
+  z-index: 2;
+  height: 380vh;
+  background: var(--glass);
+  color: var(--glass-ink);
+}
+.st-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(64px, 9vh, 96px) clamp(18px, 4vw, 48px) clamp(20px, 4vh, 40px);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.st-pin::after {
+  /* A thin scrub line along the bottom: how far through the story you are. */
+  content: "";
+  position: absolute;
+  left: clamp(18px, 4vw, 48px);
+  right: clamp(18px, 4vw, 48px);
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--led) calc(var(--p) * 100%), rgba(255, 255, 255, 0.08) 0);
+}
+.st-title {
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--glass-ink-2);
+}
+.st-stage {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+}
+.st-code {
+  width: min(100%, 1120px, 128svh);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 28px rgba(255, 176, 32, 0.22));
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--z) * -4svh)) scale(calc(1 - var(--z) * 0.52));
+  will-change: transform;
+}
+.st-seg {
+  transition: fill 0.25s var(--ease);
+}
+.st-off {
+  fill: rgba(255, 176, 32, 0.07);
+}
+.st-on {
+  fill: var(--led);
+}
+.st-out {
+  fill: var(--led);
+  fill-opacity: clamp(0, calc(1 - var(--m) * 5.5), 1);
+  stroke: var(--miss);
+  stroke-width: 1.6;
+  stroke-dasharray: 3.5 3;
+  stroke-opacity: clamp(0, calc(var(--m) * 5.5), 1);
+}
+.st-in {
+  fill: var(--miss);
+  fill-opacity: clamp(0.07, calc(var(--m) * 5.5 - var(--k)), 1);
+}
+.st-mark {
+  fill: var(--miss);
+  opacity: var(--m);
+}
+
+.st-deck {
+  --lift: 17svh;
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  height: clamp(180px, 30svh, 270px);
+  margin-top: clamp(16px, 4svh, 40px);
+  transform: translateY(calc(var(--z) * -1 * var(--lift)));
+}
+.st-lines {
+  position: absolute;
+  inset: 0;
+}
+.st-line {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  gap: 6px 32px;
+  align-content: start;
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease);
+  pointer-events: none;
+}
+.story[data-stage="0"] .st-line[data-at="0"],
+.story[data-stage="1"] .st-line[data-at="1"],
+.story[data-stage="2"] .st-line[data-at="2"] {
+  opacity: 1;
+  transform: none;
+}
+.st-who {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--led);
+}
+.st-fact {
+  grid-column: 1;
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.4;
+  color: var(--glass-ink);
+}
+.st-price {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  font-size: clamp(2.2rem, 5.4vw, 4.8rem);
+  font-weight: 760;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-ink);
+}
+.st-price-miss {
+  color: var(--miss);
+}
+.st-gap {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: end;
+}
+.st-count {
+  grid-row: 1 / span 2;
+  font-size: clamp(3.2rem, 10vw, 9rem);
+  font-weight: 780;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  color: var(--miss);
+  font-variation-settings: "wdth" 82;
+}
+.st-gap .st-fact {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  padding-bottom: 0.6em;
+}
+
+.st-paths {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(16px, 4vw, 56px);
+  max-width: 1120px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.st-paths li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 18px;
+  border-top: 2px solid rgba(255, 176, 32, 0.5);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
+}
+.st-paths li + li {
+  transition-delay: 0.12s;
+}
+.story[data-stage="3"] .st-paths li {
+  opacity: 1;
+  transform: none;
+}
+.st-big {
+  font-size: clamp(2.6rem, 6.5vw, 5.6rem);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+  color: var(--led);
+}
+.st-paths .st-fact {
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  color: var(--glass-ink-2);
+}
+.st-note {
+  max-width: 62ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--glass-ink-2);
+  padding-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .story {
+    height: 340vh;
+  }
+  .st-code {
+    width: 94%;
+  }
+  .st-deck {
+    --lift: 3svh;
+    height: min(380px, 48svh);
+  }
+  .st-note {
+    font-size: 12.5px;
+  }
+  .st-line {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  .st-price {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 10px;
+  }
+  .st-gap {
+    grid-template-columns: 1fr;
+  }
+  .st-gap .st-fact {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 0;
+  }
+  .st-code {
+    transform: translateY(calc(var(--z) * -2svh)) scale(calc(1 - var(--z) * 0.35));
+  }
+  .st-paths {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .st-paths li {
+    padding-top: 12px;
+  }
+  .st-big {
+    font-size: clamp(2.2rem, 11vw, 3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    height: auto;
+  }
+  .st-pin {
+    position: relative;
+    height: auto;
+    gap: 32px;
+  }
+  .st-code {
+    transform: none;
+  }
+  .st-deck,
+  .st-lines {
+    position: static;
+    height: auto;
+    transform: none;
+    display: grid;
+    gap: 32px;
+  }
+  .st-line,
+  .st-paths,
+  .st-paths li {
+    position: static;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .st-paths {
+    margin-top: 32px;
   }
 }

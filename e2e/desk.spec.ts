@@ -306,6 +306,16 @@ test("showroom TV hero: headline, honest description, and its button runs the ex
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
+/** Jump to a scroll position the way page code would: through the smooth scroller when it runs. */
+async function jump(page: Page, y: number) {
+  await page.evaluate((y) => {
+    const smooth = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
+    if (smooth) smooth.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+  }, y);
+  await page.waitForTimeout(50);
+}
+
 /** Share of the viewport painted in the plain page colour (#e8ebe5): near 1 means a blank frame. */
 async function pageColourShare(page: Page) {
   const shot = (await page.screenshot({ type: "jpeg", quality: 60 })).toString("base64");
@@ -346,7 +356,7 @@ for (const vp of [
       expect(await pageColourShare(page), `blank frame at step ${i}`).toBeLessThan(0.85);
     }
     // Where the pin releases, the question and its primary action are on screen together.
-    await page.evaluate((y) => scrollTo(0, y), total);
+    await jump(page, total);
     await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
     await expect(page.getByRole("button", { name: /^Run the example: / })).toBeInViewport();
   });
@@ -360,10 +370,13 @@ test("a fast fling lands on content, not an empty frame", async ({ page }) => {
   await page.waitForTimeout(900);
   expect(await pageColourShare(page)).toBeLessThan(0.85);
   // The page sheet covers the TV exactly when the pin releases: no gap above it.
+  await jump(page, await page.evaluate(() => {
+    const tv = document.querySelector<HTMLElement>(".tv")!;
+    return tv.offsetHeight - tv.querySelector<HTMLElement>(".tv-sticky")!.offsetHeight;
+  }));
   const gap = await page.evaluate(() => {
     const tv = document.querySelector<HTMLElement>(".tv")!;
     const pin = tv.querySelector<HTMLElement>(".tv-sticky")!;
-    scrollTo(0, tv.offsetHeight - pin.offsetHeight);
     const sheet = document.querySelector(".sheet")!.getBoundingClientRect();
     return { top: sheet.top - pin.getBoundingClientRect().top, below: pin.getBoundingClientRect().bottom - sheet.bottom };
   });
@@ -587,4 +600,41 @@ test("the 98C7K recording shows a same-model case held for review, with stock le
   await expect(page.locator(".trace")).toContainText("recorded, 3 Olostep calls");
   await expect(page.locator(".trace .usage-now")).toContainText("0 credits");
   expect(outside).toEqual([]);
+});
+
+test("the hero reaches the recorded check and market intelligence in one tap", async ({ page }) => {
+  await page.goto("/");
+  const replay = page.getByRole("button", { name: /Replay a real Olostep check/ });
+  await expect(replay).toBeInViewport();
+  await expect(replay).toContainText("Recorded 12 Dec, 20:51 PKT");
+  await expect(page.getByRole("link", { name: /Market intelligence/ }).first()).toBeInViewport();
+  await replay.click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
+});
+
+test("the one-digit story scrubs to the example's two paths and labels its prices", async ({ page }) => {
+  await page.goto("/");
+  const story = page.locator(".story");
+  const end = await story.evaluate((el) => (el as HTMLElement).offsetTop + (el as HTMLElement).offsetHeight - innerHeight);
+  await page.evaluate((y) => {
+    const s = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
+    if (s) s.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+  }, end);
+  await expect(story).toHaveAttribute("data-stage", "3");
+  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
+  await expect(story.locator(".st-stage").getByText("Keep this model")).toBeVisible();
+  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
+  await expect(story.getByText(/Saved reference prices from the bundled example/)).toBeVisible();
+});
+
+test("with reduced motion the story is a plain, complete page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const story = page.locator(".story");
+  await story.scrollIntoViewIfNeeded();
+  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
+  await expect(story.locator(".st-stage").getByText("The showroom TV")).toBeVisible();
+  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
 });

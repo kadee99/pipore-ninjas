@@ -6,7 +6,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./logo";
 
-type Props = { onExample: () => void; onCheck: () => void; busy: boolean };
+type Props = {
+  onExample: () => void;
+  onCheck: () => void;
+  busy: boolean;
+  /** A reviewed recording of a real Olostep run, if this build has one. */
+  recorded?: { when: string; onRun: () => void } | null;
+};
 
 const SCREEN = { w: 3.1, h: 1.744 };
 const LOOP = 11; // seconds for one listing → scan → verdict cycle
@@ -15,7 +21,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
 const span = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 
-export function TvHero({ onExample, onCheck, busy }: Props) {
+export function TvHero({ onExample, onCheck, busy, recorded = null }: Props) {
   const section = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
@@ -49,6 +55,8 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
           Math.max(1,rect.height - sticky.offsetHeight));
         overlay.style.opacity = String(clamp(1-p*2.8));
         overlay.style.visibility = p > 0.35 ? "hidden" : "visible";
+        // The still TV glides to the centre and fills the view as the page rises, like the 3D dive.
+        el.style.setProperty("--fp", ease(clamp(p / 0.92)).toFixed(4));
       }
       if (now-previous < 1000/24) return;
       const t=(now-start)/1000;
@@ -113,10 +121,14 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
             <Logo className="mark" />
             MatchKaro
           </a>
-          {!busy && <a href="/market" style={{color:"#ffbf48",fontSize:"clamp(13px, 3.6vw, 16px)",fontWeight:650,textDecoration:"underline",textUnderlineOffset:5}}>Market intelligence</a>}
+          {!busy && (
+            <nav className="tv-nav" aria-label="Sections">
+              <a href="/market">Market intelligence</a>
+            </nav>
+          )}
         </header>
         <div className="tv-copy">
-          <h1 id="hero-title" className="hero-title">
+          <h1 id="hero-title" className="hero-title" data-kinetic="">
             <span>Would you match</span> <span>a Rs 37,000 difference?</span>
           </h1>
           <p className="hero-lede">
@@ -124,13 +136,29 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
             lays out honest ways to keep the sale while they wait.
           </p>
           <div className="hero-actions">
-            <button type="button" className="primary primary-light" onClick={onExample} disabled={busy}>
+            <button type="button" className="primary primary-light" onClick={onExample} disabled={busy} data-magnet="">
               Run the example
             </button>
-            <button type="button" className="secondary secondary-light" onClick={onCheck}>
+            <button type="button" className="secondary secondary-light" onClick={onCheck} data-magnet="">
               Check a claim
             </button>
           </div>
+          <ul className="hero-quick" aria-label="Also on the desk">
+            {recorded && (
+              <li>
+                <button type="button" onClick={recorded.onRun} disabled={busy}>
+                  <span className="hq-k">Replay a real Olostep check</span>
+                  <span className="hq-v">Recorded {recorded.when} · no new credits</span>
+                </button>
+              </li>
+            )}
+            <li>
+              <a href="/market">
+                <span className="hq-k">Market intelligence</span>
+                <span className="hq-v">Saved TCL prices from Lahore retailers</span>
+              </a>
+            </li>
+          </ul>
           <p className="tv-scroll" aria-hidden="true">
             Scroll to step inside the screen
           </p>

@@ -12,6 +12,22 @@ export function SourceButton({ ids, onOpen, what }: { ids: string[]; onOpen: (id
   );
 }
 
+type Fact = CaseResult["evidence"][number];
+/** One quote per excerpt: several fields often rest on the same line of a page (the title gives the
+    brand, model and size). Show the line once and list what it supports. */
+function quotes(list: Fact[]) {
+  const out = new Map<string, { ids: string[]; fields: string[]; excerpt: string; sourceUrl: string; capturedAt?: string | null; tool: Fact["tool"] }>();
+  for (const e of list) {
+    const k = [e.excerpt, e.sourceUrl, e.capturedAt ?? "", e.tool].join("\u0000");
+    const q = out.get(k) ?? { ids: [], fields: [], excerpt: e.excerpt, sourceUrl: e.sourceUrl, capturedAt: e.capturedAt, tool: e.tool };
+    q.ids.push(e.id);
+    const f = fieldLabel(e.field);
+    if (!q.fields.includes(f)) q.fields.push(f);
+    out.set(k, q);
+  }
+  return [...out.values()];
+}
+
 type Props = { result: CaseResult | null; open: string[] | "all" | null; onClose: () => void; onShowAll: () => void };
 
 export function EvidenceDrawer({ result, open, onClose, onShowAll }: Props) {
@@ -60,13 +76,13 @@ export function EvidenceDrawer({ result, open, onClose, onShowAll }: Props) {
             <section key={seller} className="ev-group">
               <h3>{seller}</h3>
               <ul>
-                {list.map((e) => (
-                  <li key={e.id} className="ev">
-                    <p className="ev-field">{fieldLabel(e.field)}</p>
-                    <blockquote>{e.excerpt}</blockquote>
+                {quotes(list).map((q) => (
+                  <li key={q.ids.join(" ")} className="ev">
+                    <p className="ev-field">{q.fields.join(" · ")}</p>
+                    <blockquote>{q.excerpt}</blockquote>
                     <p className="ev-meta">
-                      {e.capturedAt ? `Captured ${pkt(e.capturedAt)}` : "Capture time not recorded"}. {toolText[e.tool]}.{" "}
-                      <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">
+                      {q.capturedAt ? `Captured ${pkt(q.capturedAt)}` : "Capture time not recorded"}. {toolText[q.tool]}.{" "}
+                      <a href={q.sourceUrl} target="_blank" rel="noopener noreferrer">
                         Open source page<span className="sr-only"> (new tab)</span>
                       </a>
                     </p>
