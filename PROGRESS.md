@@ -2,15 +2,16 @@
 
 **Read this from the latest main before each project step.** Update the current state and append a dated entry after each meaningful step, including tests, failures, decisions, fixes and handoffs. [Claude instructions](CLAUDE.md) · [Olostep guide](OLOSTEP.md) · [Open PRs](https://github.com/kadee99/pipore-ninjas/pulls) · [Issues](https://github.com/kadee99/pipore-ninjas/issues)
 
-## Current state · 12 Dec 2026 · PKT
+## Current state · 13 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Both [#4](https://github.com/kadee99/pipore-ninjas/pull/4) and [#3](https://github.com/kadee99/pipore-ninjas/pull/3) are merged. The desk and replay converter are on main. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. A reviewed recording is available in the example picker.
+The public README explains the Olostep workflow. Main includes the desk, two reviewed recordings, offline Market intelligence and the scanner tools. The [follow-up report](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7660201535) is complete. Keep unresolved price and availability checks visible. No new live work is needed for the demo.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | [Follow the four-retailer assignment and recovery guide](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7658886830). |
-| Karem + Codex | Use the [recording walkthrough](docs/demo.md) and rehearse the captured cases and market board offline. |
-| Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
+| Ahmad + Claude | [Final frontend brief](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7660246537). One PR from latest main for desk and market presentation. |
+| Codex | Review the new PR, run integrated checks and verify the README and demo instructions against the final UI. |
+| Karem | Rehearse with the [recording guide](docs/demo.md), record after final review and post the demo on X and LinkedIn tagging @olostep. |
+| Team | Verify the public repo and both posts. Aim for 09:00 PKT on 13 Dec before the 10:00 PKT deadline. |
 
 ### 12 Dec · Codex review · main 0d5481f
 
@@ -250,3 +251,7 @@ Integrated at 561eec6. The initial desktop scroll regression timed out under sof
 ### 13 Dec · Follow-up review and recording readiness
 
 Reviewed and merged [#11](https://github.com/kadee99/pipore-ninjas/pull/11) at 663d4c7. Only Ahmad’s isolated CLI and tests changed. Guarded against related-product stock, duplicate discovered URLs and requests outside the agreed allowance. Verified final debit handling at zero. All 14 mocked tests passed. No provider calls from this review. [One-run instructions](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7659850981) sent. Keep the separate coverage report private and outside the existing combined demo. Karem can record without waiting for further research.
+
+### 13 Dec · Final frontend handoff
+
+Reviewed Ahmad’s follow-up and issued the [frontend brief](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7660246537). The saved 98C7K replay retains its original unknown competitor stock. The later recheck reports out of stock. Do not substitute later evidence for the original capture. Unverified prices are excluded. No frontend PR was open at handoff. The previous checks apply to the existing build only.
