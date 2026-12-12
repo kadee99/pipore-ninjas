@@ -127,6 +127,8 @@ export function Desk() {
           setPhase("done");
         } else if (out.kind === "error" || out.kind === "rejected") {
           setError(out.error);
+          // A refused live check usually means the budget moved: refresh what the server allows.
+          if (out.error.code === "live_disabled" || out.error.code === "quota_exhausted") fetchEstimate().then(setEstimate);
           if (out.error.partial) setResult(out.error.partial);
           setPhase("failed");
         } else {

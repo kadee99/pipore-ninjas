@@ -2,12 +2,19 @@
 import type { SafeError } from "@/shared/contract";
 import type { Phase } from "./desk";
 
+// Our own headline for codes whose server message is written for developers.
+const headlines: Partial<Record<SafeError["code"], string>> = {
+  live_disabled: "Live check refused. No Olostep credits were used.",
+  quota_exhausted: "Credit limit reached for this session. No Olostep credits were used.",
+};
+
 const hints: Partial<Record<SafeError["code"], string>> = {
-  live_disabled: "Live checks need the team's local server with Olostep enabled. The example still works.",
+  live_disabled:
+    "Either live checks are off on this server, or this session's credit limit (MATCHKARO_CREDIT_LIMIT) is used up. Restart the server or raise the limit, then try again. The example still works.",
   unsupported_domain: "Ask the customer for a product link from a supported retailer.",
   invalid_url: "Check that both links open a single product page.",
   blocked_source: "One of the pages could not be read. Open the links yourself, or ask for a different listing.",
-  quota_exhausted: "The credit budget for live checks is used up. Use the example, or ask Karem to review the budget.",
+  quota_exhausted: "Restart the server or raise MATCHKARO_CREDIT_LIMIT, then try again. The example still works.",
   rate_limited: "Too many checks at once. Wait a minute before starting another.",
   timeout: "The sources were slow to respond. Verified facts so far are kept below.",
   duplicate_request: "This check is already running. Its result will appear here.",
@@ -35,7 +42,7 @@ export function Notice({ phase, error, onReset }: { phase: Phase; error: SafeErr
   if (phase === "failed" && error)
     return (
       <div className="notice" data-tone="stop" role="alert">
-        <p className="notice-head">{error.message}</p>
+        <p className="notice-head">{headlines[error.code] ?? error.message}</p>
         {hints[error.code] && <p>{hints[error.code]}</p>}
         {error.partial && <p>Facts verified before the problem are shown below. Holds and rechecks are off for this check.</p>}
         <button type="button" className="secondary" onClick={onReset}>
