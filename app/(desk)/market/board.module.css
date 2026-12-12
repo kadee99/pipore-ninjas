@@ -987,3 +987,157 @@ td.num {
     transform: translateY(8px);
   }
 }
+
+/* One TV, several offers: a header per model, then a row per retailer. */
+.groupHead th {
+  position: static;
+  background: transparent;
+  padding: 16px 10px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: normal;
+  color: var(--ink);
+}
+.group:first-of-type .groupHead th {
+  padding-top: 10px;
+}
+.groupBar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.groupModel {
+  font-size: 18px;
+  font-weight: 780;
+  letter-spacing: 0.01em;
+}
+.groupBar .size {
+  margin-left: 0;
+}
+.groupOurs {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.groupOurs b {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.groupCount {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+/* Offer rows: the model is in the group header, so the row leads with a thin rail. */
+.group tr:not(.groupHead) .modelCell {
+  width: 22px;
+  padding-right: 0;
+}
+.group tr:not(.groupHead) .modelCell button {
+  font-size: 0;
+  width: 10px;
+  height: 22px;
+  border-left: 2px solid var(--line);
+}
+.group tr[data-on] .modelCell button {
+  border-left-color: var(--led);
+}
+.checks {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--glass-ink);
+}
+.checks b {
+  font-weight: 650;
+  color: var(--glass-ink-2);
+}
+.later .then {
+  margin: 2px 0 4px;
+}
+.later .then b {
+  display: inline;
+  color: var(--led);
+}
+@media (max-width: 640px) {
+  .groupHead {
+    display: block !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  .groupHead th {
+    display: block;
+    padding: 18px 6px 6px;
+  }
+  .group tr:not(.groupHead) .modelCell {
+    position: absolute;
+    inset: 0;
+    width: auto;
+  }
+  .group tr:not(.groupHead) .modelCell button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    box-shadow: inset 2px 0 var(--line);
+  }
+  .group tr[data-on] .modelCell button {
+    box-shadow: inset 3px 0 var(--led);
+  }
+}
+
+@media (min-width: 960px) and (max-height: 820px) {
+  .detail {
+    gap: 9px;
+    padding-top: 14px;
+  }
+  /* The direction and share sit beside the amount instead of under it. */
+  .gapNum {
+    grid-column: 1;
+  }
+  .gapWhy {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    text-align: right;
+    font-size: 12.5px;
+    max-width: 15ch;
+  }
+  .checks {
+    font-size: 12.5px;
+  }
+  .modelCode {
+    font-size: 28px;
+  }
+  .gapBlock {
+    padding: 8px 0 10px;
+  }
+  .gapNum {
+    font-size: clamp(30px, 2.8vw, 38px);
+  }
+  .tag {
+    padding: 10px 10px 8px 12px;
+    gap: 4px;
+  }
+  .meter {
+    display: none;
+  }
+  .later {
+    padding: 8px 10px;
+  }
+  .next h3 {
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+  .next p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+.later > b a {
+  font-weight: 500;
+  margin-left: 6px;
+}
