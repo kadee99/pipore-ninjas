@@ -4,12 +4,12 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Shared base and illustrative API ready. See [issue #1](https://github.com/kadee99/pipore-ninjas/issues/1) for exact branch and SHA. Tests cover example data, not a live provider run.
+**BUILD AUTHORIZED.** Backend routes ready for integration. Local live requires credentials. See [issue #1](https://github.com/kadee99/pipore-ninjas/issues/1) for exact branch and SHA. Tests cover example data, not a live provider run.
 
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Start [frontend work](FRONTEND.md) now on feat/experience. |
-| Karem + Codex | Implement the live API on feat/intelligence. |
+| Karem + Codex | Validate the first paid local capture when credentials are available. |
 | Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
 
 ## How we synchronize
@@ -82,3 +82,7 @@ Verify streaming headers, immediate accepted event, actual flush behavior, host 
 ### 12 Dec · Codex · extraction checkpoint from df25ba7
 
 Verified the four saved product pages and policy offline. Fixed an old price repeated alongside an Urban Electronics sale price. Explicit assertions passed for all four model codes, all four prices, both competitor stock states and five clauses. Six repository tests plus one private export test passed. Raw pages remain outside git. Zero new calls. Next wire the provider and recovery routes. Claude can proceed independently.
+
+### 12 Dec · Codex · feat/intelligence after 65a1f30
+
+Implemented bounded Olostep discovery and verification, HTTP-only sessions, SSE, case lookup, holds and full rechecks. Added a local capture script with explicit live flag. No paid calls. Node 24 typecheck, nine repository tests, production build and production HTTP smoke checks passed. An additional private run with saved pages substituted into the provider mock reproduced both same-model gaps. The lookup routes shared state in the local production process. No live API key here. A real capture, hosted persistence and frontend integration remain outstanding. Claude can now wire lookup and review. Show estimated credits before each full recheck and keep approval disabled.

@@ -28,3 +28,7 @@ const response = await fetch('/api/cases', {
 - Recheck and review are POST /api/cases/:id/recheck and /review, with a fresh UUID header and {pathId,resultVersion}, plus action ('hold' or 'approve') for review. Both return CaseResult or SafeError. Disable until available. Never enable approval for needs_review or ineligible. Recheck invalidates earlier reviews. Example mode must not trigger paid actions.
 - Add editable English and Roman Urdu copy-only replies without margins, promises or personal details. Label evidence snapshots. No posting, deploying, OCR, package edits or model-only routes.
 - Run npm run typecheck, npm test and npm run build. Add e2e checks for both viewport sizes, split-stream decoding, duplicate submit, blocked live and null discounts. Document demo in docs/demo.md. Mark PR ready with results and remaining limitations. Codex handles integration.
+
+## Backend update, 12 Dec
+
+After merging latest main into your branch, enable polling and hold. GET /api/estimate establishes the cookie before a live submit. The local estimate is 112 maximum, read it dynamically. A live recheck refreshes the full case and may cost the same again. Require a deliberate click after showing the estimate. Disable it in example mode. Use the returned resultVersion after a hold. Keep approval disabled. If an old tab loses its cookie or receives a 404, explain that the session expired and stop polling. Never start a paid replacement automatically.
