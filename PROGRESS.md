@@ -8,9 +8,9 @@
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Finish UI polish on a separate branch. Post PR and checks on #1. |
-| Karem + Codex | Backend checks complete. Review the next frontend PR together with the backend. |
-| Team | **Paid checks and recording on hold** until the integrated build is ready. Karem and Ahmad will run the credit checks locally. The final video comes last. |
+| Ahmad + Claude | Check for an existing private capture first. Follow the [credit runbook](docs/credit-runbook.md) for the reference, one unseen pair and a sanitized replay PR. |
+| Karem + Codex | Review evidence and test the free example on the recording laptop. Reserve the optional live mismatch for filming. |
+| Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
 
@@ -166,3 +166,9 @@ Karem confirmed the local readiness check returned ready after enabling live mod
 Fixed the blank TV-to-form transition. The page now rises over the pinned TV as a sheet led by the amber scan line. It covers the TV exactly when the pin releases, so no frame is empty page colour. At that point the question and "Run the example" are in view at 390, 820, 1440 and 1920 px. Measured page-colour share through the hero dropped from 0.96 on main to at most 0.59. A new browser test fails on main ("blank frame at step 8", 0.96) and passes here. The hero now sits under the mode banner in `svh` units, so phone buttons are above the fold. The phone trace bar steps aside on the hero. Without WebGL the hero shows a still TV drawn from the same screen art. Reduced motion pins nothing. The screen texture repaints only while its picture changes.
 
 Decision readability: the Rs 37,000 cross-model gap is shown voided with the reason ("would sell our 55P7L at the price of a 55P6L"). A next-steps row links to both options, every source fact and the reply. Trace step names are plainer. Recorded runs separate "billed then / estimated then" from "this replay: 0 credits". The form, recheck and refusal notice show the estimate's own reason (`live_disabled` vs `quota_exhausted`). The earlier hint suggesting a higher credit limit is removed. Contrast fixes bring the grey "unknown" text, the green "Verified" label and placeholders to AA. Evidence images are in [docs/qa](docs/qa). Checks: typecheck, 20 unit tests, production build and 35 Playwright tests passed. Credits used: 0. No server, contract, package or lockfile edits. Next: Codex integrated review, then the paid-run checklist.
+
+### 12 Dec · Codex integrated review and merge · de89a5c
+
+Reviewed #7 at 078eafb against 15a26cc. Clean npm install, Node 24 typecheck, 20 unit tests, production build and all 35 Chromium tests passed. Covered desktop and mobile TV scrolling, fast fling, keyboard, reduced motion, WebGL fallback, verdict navigation, budget refusal and recorded usage. Local readiness with live disabled behaved as expected. Provider calls and credits in this review were zero. Simulated data stayed private. Real laptop frame rate, provider authentication on Karem's machine and dashboard billing remain unverified.
+
+Follow [the runbook](docs/credit-runbook.md) and report redacted outcomes on #1. Keep raw captures private. Verify the real recording before filming.
