@@ -329,3 +329,32 @@ test("the TV switches on from standby and sections scan in when reached", async 
   const clip = await page.getByRole("heading", { name: "What did the customer show you?" }).evaluate((el) => getComputedStyle(el).clipPath);
   expect(clip).toBe("none");
 });
+
+test("a pending recheck locks both starts and replaces old calls with new usage", async ({page}) => {
+  await enableLive(page);
+  await page.goto("/");
+  const result = await liveResult(page);
+  await page.route("**/api/cases", r => r.fulfill({contentType:"text/event-stream",body:sse(liveEvents(result))}));
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/cases/*/recheck", async route => {
+    await pending;
+    await route.fulfill({json:{...result,resultVersion:2,usage:{...result.usage,calls:7,creditsReported:77}}});
+  });
+  await page.getByRole("radio", {name:"Live check"}).click();
+  await page.getByRole("textbox", {name:"Our listing (Lahore Centre)"}).fill(STORE);
+  await page.getByRole("textbox", {name:"Customer's link"}).fill(COMP);
+  const submit = page.getByRole("button", {name:"Check this claim"});
+  await submit.click();
+  await expect(page.locator(".trace .calls li")).toHaveCount(2);
+  await page.getByRole("button",{name:"Recheck all sources"}).click();
+  await page.getByRole("button",{name:"Recheck now"}).click();
+  try {
+    await expect(page.locator(".tv button.primary")).toBeDisabled();
+    await expect(page.locator(".check button.primary")).toBeDisabled();
+  } finally { release(); }
+  await expect(page.locator(".trace .usage")).toContainText("77");
+  await expect(page.locator(".trace-count")).toContainText("7 Olostep calls");
+  await expect(page.locator(".trace .calls li")).toHaveCount(0);
+  await expect(submit).toBeEnabled();
+});

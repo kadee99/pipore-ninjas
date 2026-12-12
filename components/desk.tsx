@@ -140,34 +140,48 @@ export function Desk() {
     [poll, replays],
   );
 
-  const hold = useCallback(
-    async (pathId: string) => {
-      if (!result || !caseId || busyAction) return;
-      setBusyAction("hold:" + pathId);
-      setActionError(null);
-      const out = await changeCase(caseId, "review", { pathId, resultVersion: result.resultVersion, action: "hold" });
-      if (out.ok) setResult(out.result);
-      else setActionError(out.status === 404 ? "This session expired. Start a new check to continue." : out.error.message);
-      setBusyAction(null);
-    },
-    [result, caseId, busyAction],
-  );
-
-  const recheck = useCallback(async () => {
-    if (!result || !caseId || busyAction || result.mode !== "live") return;
-    const pathId = result.paths[0]?.id;
-    if (!pathId) return;
-    setBusyAction("recheck");
+  const mutate = useCallback(async (kind: "review" | "recheck", pathId?: string) => {
+    if (!result || !caseId || !pathId || busyAction || inFlight.current || phase !== "done") return;
+    if (kind === "recheck" && result.mode !== "live") return;
+    const token = pollToken.current;
+    inFlight.current = true;
+    setBusyAction(kind === "review" ? "hold:" + pathId : "recheck");
     setActionError(null);
-    const out = await changeCase(caseId, "recheck", { pathId, resultVersion: result.resultVersion });
-    if (out.ok) setResult(out.result);
-    else if (out.error.code === "stale_result") {
-      const fresh = await lookupCase({ caseId });
-      if (fresh.kind === "status" && fresh.status.status === "complete") setResult(fresh.status.result);
-      setActionError("This case changed since you opened it. The latest version is shown.");
-    } else setActionError(out.status === 404 ? "This session expired. Start a new check to continue." : out.error.message);
-    setBusyAction(null);
-  }, [result, caseId, busyAction]);
+    try {
+      const out = await changeCase(caseId, kind, {
+        pathId, resultVersion: result.resultVersion,
+        ...(kind === "review" ? {action: "hold" as const} : {}),
+      });
+      if (token !== pollToken.current) return;
+      const stale = !out.ok && out.error.code === "stale_result";
+      if (!out.ok && !stale) {
+        setActionError(out.status === 404 ? "This session expired. Start a new check to continue." : out.error.message);
+        return;
+      }
+      const latest = stale ? await lookupCase({ caseId }) : null;
+      if (token !== pollToken.current) return;
+      const next = out.ok ? out.result :
+        latest?.kind === "status" && latest.status.status === "complete" ? latest.status.result : null;
+      if (!next || next.caseId !== caseId || next.mode !== result.mode ||
+          next.resultVersion <= result.resultVersion) {
+        setActionError("Could not verify the updated case. Previous evidence is still shown.");
+        return;
+      }
+      // Rechecks return a summary only. Call IDs can be reused across runs.
+      if (kind === "recheck" || stale) {
+        setEvents([]);
+        setDrawer(null);
+      }
+      setResult(next);
+      if (stale) setActionError("This case changed since you opened it. The latest version is shown.");
+    } finally {
+      inFlight.current = false;
+      setBusyAction(null);
+    }
+  }, [result, caseId, busyAction, phase]);
+
+  const hold = (pathId: string) => mutate("review", pathId);
+  const recheck = () => mutate("recheck", result?.paths[0]?.id);
 
   const reset = () => {
     pollToken.current++;
@@ -192,7 +206,7 @@ export function Desk() {
       <ModeBanner mode={shownMode} provenance={provenance} capturedAt={capturedAt} />
 
       <TvHero
-        busy={running}
+        busy={running || !!busyAction}
         onExample={() => {
           const id = replays?.[0]?.id;
           if (id) void start({ mode: "replay", replayId: id });
@@ -220,7 +234,7 @@ export function Desk() {
               onMode={setMode}
               estimate={estimate}
               replays={replays}
-              disabled={running}
+              disabled={running || !!busyAction}
               onSubmit={start}
             />
           </section>

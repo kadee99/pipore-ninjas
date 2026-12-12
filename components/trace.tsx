@@ -40,6 +40,7 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
   const illustrative = mode === "replay" && (provenance ?? "illustrative") === "illustrative";
   const recorded = mode === "replay" && provenance === "recorded";
   const running = phase === "running" || phase === "recovering";
+  const count = result?.usage.calls ?? calls.length;
   const estimated = calls.reduce((n, c) => n + c.creditsEstimated, 0);
   const reportedAll = calls.length > 0 && calls.every((c) => c.creditsReported !== undefined);
   const reported = calls.reduce((n, c) => n + (c.creditsReported ?? 0), 0);
@@ -56,7 +57,7 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
         <span className="trace-count">
           {illustrative
             ? "example, no calls"
-            : `${recorded ? "recorded, " : ""}${calls.length === 1 ? "1 Olostep call" : `${calls.length} Olostep calls`}`}
+            : `${recorded ? "recorded, " : ""}${count === 1 ? "1 Olostep call" : `${count} Olostep calls`}`}
         </span>
       </button>
 
@@ -71,14 +72,14 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
                 Olostep calls and uses no credits.
               </p>
             )}
-            <ol className="stages" aria-label="Investigation stages">
+            {(!result || events.length > 0) && <ol className="stages" aria-label="Investigation stages">
               {stages.map((s) => (
                 <li key={s.id} data-state={stageState.get(s.id) ?? "pending"}>
                   <span>{s.label}</span>
                   <span className="sr-only">{stageWord(stageState.get(s.id))}</span>
                 </li>
               ))}
-            </ol>
+            </ol>}
 
             {max > 0 && (
               <div className="meter">
@@ -100,7 +101,7 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
 
             {calls.length === 0 ? (
               <p className="trace-empty">
-                {running ? "Waiting for the first Olostep call…" : "Every source the agent reads will appear here as it happens."}
+                {running ? "Waiting for the first Olostep call…" : result ? "Latest check totals only. Open evidence for source details." : "Every source the agent reads will appear here as it happens."}
               </p>
             ) : (
               <ul className="calls" aria-live="polite">

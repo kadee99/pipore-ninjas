@@ -4,13 +4,21 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Backend routes ready for integration. Local live requires credentials. See [issue #1](https://github.com/kadee99/pipore-ninjas/issues/1) for exact branch and SHA. Tests cover example data, not a live provider run.
+**BUILD AUTHORIZED.** Replay support merged in #4. Sales desk ready for integration in #3. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Start [frontend work](FRONTEND.md) now on feat/experience. |
-| Karem + Codex | Validate the first paid local capture when credentials are available. |
-| Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
+| Ahmad + Claude | Locate the original private stream or capture once, review and submit the sanitized replay in a separate PR. |
+| Karem + Codex | Verify the recorded fixture and demo after integration. |
+| Team | Reuse a private capture if available. Otherwise plan one live capture after fixes. Verify actual dashboard delta, redact and review the fixture before publishing. Demonstrate one same-model control and one mismatch, then record the demo. |
+
+### 12 Dec · Codex review · main 0d5481f
+
+Tested #3 at 421fb35 with #4 at 171b069 locally. Node 24 typecheck, production build, 13 unit tests and 24 browser tests passed with Chromium and SwiftShader. Without WebGL two animation checks failed. Separately reproduced a CLI failure on the synthetic capture from tests/replay.test.ts. The raw credential scan rejects the required seller authorization field. Keep both PRs open for corrections. No new Olostep calls from this review.
+
+### 12 Dec · Codex · PR #4 converter fix
+
+Replaced the raw keyword check with typed event validation, source URL checks and credential screening. The CLI regression uses a temporary synthetic case, including a seller authorization fact. It rejects unexpected headers, secret-like text, sequence errors and mixed cases. Strict types and 14 tests passed on Node 24 with both branches. No paid calls. The fixture list is still empty pending a real capture and human privacy review.
 
 ## How we synchronize
 
@@ -112,3 +120,7 @@ Landing rebuilt with three.js (approved by Ahmad, flagged on #1): a showroom TV 
 ### 12 Dec · ~18:55 PKT · Ahmad + Claude · first real live run ✅
 
 Ran on Ahmad's laptop with his own key (Node 24, `feat/experience` @ 6d3283f, including the loopback host fix). Reference pair: Lahore Centre 55P7L vs Urban Electronics 55P6L. 10 Olostep calls, all five stages done, about 102 credits (structured product reads billed 10 each, plain page read 1, plus search). Results matched the manual captures: 55P7L Rs 161,500 vs 55P6L Rs 124,500 (different TV, Rs 37,000 not matchable). Keep-model path ShandaarBuy Rs 157,000 (gap Rs 4,500). Budget path Lahore Centre 55P6L Rs 127,500 (gap Rs 3,000). Adjustments null, approval off. Policy clauses quoted from the live policy page. A second check in the same server process was correctly refused by `MATCHKARO_CREDIT_LIMIT=150` (live_disabled, 0 credits). Next: one `capture.mjs --live` run for a recorded replay (PR #4), and demo recording.
+
+### 12 Dec · Codex · #3 integration with fa1504d
+
+Locked both case entry points while a mutation runs, checked result identity and version, and cleared stale rows on recheck. Added a delayed-response browser test and two same-model controls. Node 24 strict types, production build, 16 unit tests and 25 Chromium tests passed. Both additional private controls passed against saved Olostep Markdown. Same-model comparisons require three calls in the test and skip discovery. No new provider calls or charges. The real billing delta and captured stream remain with Ahmad.
