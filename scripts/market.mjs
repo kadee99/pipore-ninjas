@@ -25,7 +25,7 @@ const ceiling = who==='karem'?5472:5500;
 const safe = msg => { throw new Error(msg); };
 const tasks = new Map();
 let token, initial, left, cap, spent=0, calls=0, misses=0;
-const rows=[];
+
 function save() {
   const offers=[...tasks.values()].map(t=>t.data?.offer).filter(Boolean);
   const prices=offers.filter(o=>o.price && o.site===store);
@@ -134,7 +134,7 @@ async function market(){
   const candidates=new Set();
   const mapped=await run('maps',{url:'https://www.lahorecentre.com',include_urls:['/products/**'],search_query:'TCL',top_n:100},1,
     d=>({links:links(d.urls,store)}));
-  function include(urls){for(const u of urls)if(/tcl/i.test(u)&&/(tv|led|television|\d{2}-?[a-z]\d)/i.test(u))catalogue.add(u);}
+  function include(urls){for(const u of urls)if(!/(?:^|[-_/])(?:tac|ac|air-conditioner|inverter|ton|\d+(?:-\d+)?-?ton)(?:[-_/]|$)/i.test(u)&&/tcl/i.test(u)&&/(tv|led|television|\d{2}-?[a-z]\d)/i.test(u))catalogue.add(u);}
   include(mapped?.links||[]);
   if(!catalogue.size)include(await search(store,'4K'));
   const seen=new Set();
@@ -172,25 +172,45 @@ async function market(){
   }
 }
 async function main(){
-  if(!labels.includes(who)||!['--balance','--pilot','--live'].includes(mode)||rest.length||
-    (mode==='--live'?!/^[1-9]\d{0,3}$/.test(limit||''):limit!==undefined))
-    return console.log('Offline. Use node scripts/market.mjs karem|ahmad --balance, --pilot or --live LIMIT. Read docs/market.md first.');
+  if(!labels.includes(who)||!['--balance','--pilot','--live','--skip-pending'].includes(mode)||rest.length||
+    (['--live','--skip-pending'].includes(mode)?!/^[1-9]\d{0,3}$/.test(limit||''):limit!==undefined))
+    return console.log('Offline. Use node scripts/market.mjs karem|ahmad --balance, --pilot or --live LIMIT. Recovery only: --skip-pending VERIFIED_BALANCE. Read docs/market.md first.');
   if(existsSync('.env.local'))process.loadEnvFile('.env.local');
   token=process.env.OLOSTEP_API_KEY;
   if(!token||process.env.VERCEL)safe('Local key required.');
   if(mode==='--balance')return balance();
   if(process.env.MATCHKARO_LIVE!=='1'||process.env.MARKET_FREE_ONLY!=='1')
     safe('Confirm free credits only and auto-refill OFF. See docs/market.md.');
+  const recovery=mode==='--skip-pending';
+  if(recovery && (!existsSync(log)||!existsSync(root+'/owner')))safe('Recovery needs the original checkout.');
   mkdirSync(root,{recursive:true,mode:0o700});
   writeFileSync(lock,who,{flag:'wx',mode:0o600});
   try{
-    if(existsSync(log))for(const row of readFileSync(log,'utf8').trim().split('\n').filter(Boolean)){
+    const original=existsSync(log)?readFileSync(log,'utf8'):'';
+    if(original && !original.endsWith('\n'))safe('Recovery blocked by truncated journal.');
+    for(const row of original.trim().split('\n').filter(Boolean)){
       const t=JSON.parse(row);tasks.set(t.id,t);
     }
     const owner=root+'/owner';
     if(!existsSync(owner))writeFileSync(owner,who,{flag:'wx'});
     if(readFileSync(owner,'utf8')!==who)safe('Use one owner per checkout.');
-    if([...tasks.values()].some(t=>t.pending))safe('Interrupted request. Review the ledger and dashboard before any more work.');
+    const pending=[...tasks.values()].filter(t=>t.pending);
+    if(recovery){
+      const item=pending[0];
+      if(pending.length!==1||item.pending!==true||!/^([a-f0-9]{64})$/.test(item.id)||
+        !['searches','maps','scrapes'].includes(item.kind)||
+        JSON.stringify(item)!==original.trim().split('\n').at(-1).trim())
+        safe('Recovery requires exactly one final pending request.');
+      const current=await balance();
+      if(current!==Number(limit)||current>ceiling)safe('Recovery balance mismatch. Review account history.');
+      // Never invent a zero charge. Preserve the request and suppress re-dispatch by ID.
+      writeFileSync(root+'/before-skip-'+item.id+'.jsonl',original,{flag:'wx',mode:0o600,flush:true});
+      journal({id:item.id,kind:item.kind,time:new Date().toISOString(),skipped:true,delta:null,
+        reason:'operator reviewed usage, skipped without retry'});
+      console.log('Skipped one pending',item.kind,'request. Original backed up. No research requests sent.');
+      return;
+    }
+    if(pending.length)safe('Interrupted request. Review the ledger and dashboard before any more work.');
     if(mode==='--pilot' && tasks.size)safe('Pilot already started. Inspect the private report.');
     left=initial=await balance();
     if(initial>ceiling)safe('Balance exceeds the expected promotional allocation.');
@@ -203,6 +223,6 @@ async function main(){
   }finally{unlinkSync(lock);}
 }
 main().catch(e=>{
-  console.error(/^(Provider |Cannot |Balance |Usage |Five |Unexpected discovery|No usable|Local key|Confirm free|Use one|Interrupted request|Requested limit|Run a pilot|Pilot already)/.test(e.message)?e.message:'Stopped. Check connectivity, local lock and usage. No automatic retry.');
+  console.error(/^(Recovery |Provider |Cannot |Balance |Usage |Five |Unexpected discovery|No usable|Local key|Confirm free|Use one|Interrupted request|Requested limit|Run a pilot|Pilot already)/.test(e.message)?e.message:'Stopped. Check connectivity, local lock and usage. No automatic retry.');
   process.exitCode=1;
 });
