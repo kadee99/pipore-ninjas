@@ -527,11 +527,12 @@ td.num {
   border-block: 1px solid #2a3a33;
 }
 .gapLabel {
-  grid-column: 1 / -1;
+  align-self: center;
   font-size: 13px;
   color: var(--glass-ink-2);
 }
 .gapNum {
+  grid-column: 1 / -1;
   font-size: clamp(32px, 3.2vw, 44px);
   font-weight: 760;
   letter-spacing: -0.035em;
@@ -545,17 +546,17 @@ td.num {
   text-shadow: none;
 }
 .gapWhy {
-  grid-column: 1;
+  grid-column: 1 / -1;
   font-size: 13.5px;
 }
 .noAdj {
-  grid-row: 2 / 4;
+  grid-row: 1;
   grid-column: 2;
   align-self: center;
   font-size: 12px;
   font-weight: 650;
-  padding: 6px 9px;
-  border-radius: 8px;
+  padding: 3px 7px;
+  border-radius: 6px;
   border: 1px dashed #5a6d64;
   color: var(--glass-ink);
   white-space: nowrap;
@@ -901,7 +902,7 @@ td.num {
   }
   .table tbody tr {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 12px;
     padding: 11px 6px;
     border-bottom: 1px solid var(--line);
@@ -927,9 +928,12 @@ td.num {
     margin-left: auto;
     width: 100px;
   }
-  .seller small {
-    display: inline;
-    margin-left: 6px;
+  .seller {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    overflow-wrap: anywhere;
   }
   .modelCode {
     font-size: 30px;
