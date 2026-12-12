@@ -4,7 +4,7 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Replay support merged in #4. Sales desk ready for integration in #3. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
+**BUILD AUTHORIZED.** Both [#4](https://github.com/kadee99/pipore-ninjas/pull/4) and [#3](https://github.com/kadee99/pipore-ninjas/pull/3) are merged. The desk and replay converter are on main. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
 
 | Next owner | Next step |
 | --- | --- |
@@ -124,3 +124,7 @@ Ran on Ahmad's laptop with his own key (Node 24, `feat/experience` @ 6d3283f, in
 ### 12 Dec · Codex · #3 integration with fa1504d
 
 Locked both case entry points while a mutation runs, checked result identity and version, and cleared stale rows on recheck. Added a delayed-response browser test and two same-model controls. Node 24 strict types, production build, 16 unit tests and 25 Chromium tests passed. Both additional private controls passed against saved Olostep Markdown. Same-model comparisons require three calls in the test and skip discovery. No new provider calls or charges. The real billing delta and captured stream remain with Ahmad.
+
+### 12 Dec · Integration complete · main fc7a132
+
+Verified both merges, preserved the shared log and recorded a 36-second captioned walkthrough of the production build in example mode. It shows the two TVs, price source, both observed differences, a hold and the bilingual reply. No provider calls. The example video stays private for review. [Live capture handoff](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653190430) is with Ahmad. Next verify the real recorded proof, reconcile dashboard billing and review the final hosted demo and posts before submission. No deployment or social posting occurred in this step.
