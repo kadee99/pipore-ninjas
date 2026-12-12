@@ -89,7 +89,7 @@ export default async function Image() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <div style={{ fontSize: 56, fontWeight: 700, letterSpacing: -2, lineHeight: 1 }}>
-            Would you match a Rs 37,000 difference?
+            One digit. Rs 37,000.
           </div>
           <div style={{ fontSize: 28, fontWeight: 500, color: "#8fa39a" }}>
             Look at the fourth character. Different TV, so it is not a price match.
