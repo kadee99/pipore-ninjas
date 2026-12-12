@@ -156,3 +156,7 @@ Added [the team checklist](docs/credit-runbook.md), free local preflight, privat
 A clean Node 24 install, typecheck and production build passed in a private rehearsal directory with simulated Olostep responses based on saved page text. Chromium at 390 and 1440 px showed the PKT recording label, eight simulated calls, unknown billing and linked evidence. Recheck was disabled. The browser submitted only one replay request per case and made no external requests. No real provider calls or charges. No simulated recording committed.
 
 Added automatic recording checks to npm test. The normal suite passed 20 tests and the rehearsal suite passed 21. A deliberate incorrect call count failed the new check as expected. After conversion, rerun npm test before opening the fixture PR. This checks internal consistency, not provider authenticity. Keep the dashboard reconciliation and privacy review. Waiting on the frontend polish PR. No paid checks or final video yet.
+
+### 12 Dec · Karem + Codex · local preflight
+
+Karem confirmed the local readiness check returned ready after enabling live mode and restarting the server. No Olostep requests were sent. Provider authentication and account balance remain unverified. No open frontend polish PR at this check. Next Claude posts the frontend PR for integrated review. Keep paid runs and the final video on hold.
