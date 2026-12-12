@@ -4,11 +4,11 @@
 
 ## Current state · 12 Dec 2026 · PKT
 
-**BUILD AUTHORIZED.** Both [#4](https://github.com/kadee99/pipore-ninjas/pull/4) and [#3](https://github.com/kadee99/pipore-ninjas/pull/3) are merged. The desk and replay converter are on main. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. No public recorded fixture yet.
+**BUILD AUTHORIZED.** Both [#4](https://github.com/kadee99/pipore-ninjas/pull/4) and [#3](https://github.com/kadee99/pipore-ninjas/pull/3) are merged. The desk and replay converter are on main. [Ahmad reports](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154) 10 live calls on his account, approximately 102 credits. Dashboard billing remains unverified. A reviewed recording is available in the example picker.
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Check for an existing private capture first. Follow the [credit runbook](docs/credit-runbook.md) for the reference, one unseen pair and a sanitized replay PR. |
+| Ahmad + Claude | Recording merged. Coordinate unseen products and remaining credit allocation on #1. |
 | Karem + Codex | 55P7L prices and review decision verified. Keep the capture private. Use the provider figure for the run. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
@@ -196,3 +196,9 @@ Published and verified the README on main. It compares Ahmad’s reported histor
 Karem’s saved check shows Lahore Centre at Rs 161,500 (stock unknown) and ShandaarBuy at Rs 157,000 (in stock). This independently reproduces the Rs 4,500 difference in Ahmad’s earlier investigation. The stock check uses the competing listing. The decision was `needs_review` with no adjustment. Verify size, color and features, manufacturer authorization and exclusions or stacked offers before promising anything.
 
 The three responses reported 21 credits in total. The account-wide dashboard includes seven more credits than this run alone. A run-specific dashboard delta is unknown without a starting reading or matching usage records. No new calls or retries. Ahmad and Claude still own the reviewed mismatch recording PR.
+
+### 12 Dec · Recording integrated · #8 at 1fe9c36
+
+Resolved the progress log conflict preserving both entries. Verified the three changed code and data files against their Git blobs. Node 24 typecheck, 21 tests, production build and three targeted Chromium tests passed, including the recorded picker and zero external browser requests. The README now separates the earlier two-comparison test from this one-comparison recording. Map failed and an unverified store listing was discarded. The recorded replay has no new credit cost. No live calls in review.
+
+Karem wants both remaining promotional balances used for useful market research. Next, split catalogue coverage by retailer, reconcile actual balances before requests and skip duplicate or unsupported work. No paid top-ups.
