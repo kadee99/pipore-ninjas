@@ -13,6 +13,7 @@ import { Notice } from "./notice";
 import { liveOffText, pkt } from "./format";
 import { announce } from "./summary";
 import { TvHero } from "./tv-hero";
+import { Story } from "./story";
 import { useScanReveal } from "./reveal";
 import { Logo } from "./logo";
 
@@ -319,6 +320,8 @@ export function Desk() {
         />
       </div>
       </div>
+
+      <Story />
 
       <footer className="foot">
         <div className="foot-inner">

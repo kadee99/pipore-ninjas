@@ -612,3 +612,29 @@ test("the hero reaches the recorded check and market intelligence in one tap", a
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
 });
+
+test("the one-digit story scrubs to the example's two paths and labels its prices", async ({ page }) => {
+  await page.goto("/");
+  const story = page.locator(".story");
+  const end = await story.evaluate((el) => (el as HTMLElement).offsetTop + (el as HTMLElement).offsetHeight - innerHeight);
+  await page.evaluate((y) => {
+    const s = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
+    if (s) s.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+  }, end);
+  await expect(story).toHaveAttribute("data-stage", "3");
+  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
+  await expect(story.locator(".st-stage").getByText("Keep this model")).toBeVisible();
+  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
+  await expect(story.getByText(/Saved reference prices from the bundled example/)).toBeVisible();
+});
+
+test("with reduced motion the story is a plain, complete page", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const story = page.locator(".story");
+  await story.scrollIntoViewIfNeeded();
+  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
+  await expect(story.locator(".st-stage").getByText("The showroom TV")).toBeVisible();
+  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
+});
