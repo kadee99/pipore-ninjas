@@ -1,4 +1,5 @@
 "use client";
+import { scrollToEl } from "./scroll";
 import type { CaseResult, Offer, Fact, ProgressEvent as EventSchema } from "@/shared/contract";
 import { SegmentDisplay, type SegmentState } from "./segment";
 import { authText, pkr, pkt, priceKindText, seconds, stockText } from "./format";
@@ -211,7 +212,7 @@ function NextSteps({ result, onAllEvidence }: { result: CaseResult; onAllEvidenc
   const go = (id: string) => {
     const el = document.getElementById(id);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    scrollToEl(el);
     el?.focus({ preventScroll: true });
   };
   const n = result.paths.length;

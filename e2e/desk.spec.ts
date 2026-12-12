@@ -306,6 +306,16 @@ test("showroom TV hero: headline, honest description, and its button runs the ex
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
+/** Jump to a scroll position the way page code would: through the smooth scroller when it runs. */
+async function jump(page: Page, y: number) {
+  await page.evaluate((y) => {
+    const smooth = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
+    if (smooth) smooth.scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+  }, y);
+  await page.waitForTimeout(50);
+}
+
 /** Share of the viewport painted in the plain page colour (#e8ebe5): near 1 means a blank frame. */
 async function pageColourShare(page: Page) {
   const shot = (await page.screenshot({ type: "jpeg", quality: 60 })).toString("base64");
@@ -346,7 +356,7 @@ for (const vp of [
       expect(await pageColourShare(page), `blank frame at step ${i}`).toBeLessThan(0.85);
     }
     // Where the pin releases, the question and its primary action are on screen together.
-    await page.evaluate((y) => scrollTo(0, y), total);
+    await jump(page, total);
     await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
     await expect(page.getByRole("button", { name: /^Run the example: / })).toBeInViewport();
   });
@@ -360,10 +370,13 @@ test("a fast fling lands on content, not an empty frame", async ({ page }) => {
   await page.waitForTimeout(900);
   expect(await pageColourShare(page)).toBeLessThan(0.85);
   // The page sheet covers the TV exactly when the pin releases: no gap above it.
+  await jump(page, await page.evaluate(() => {
+    const tv = document.querySelector<HTMLElement>(".tv")!;
+    return tv.offsetHeight - tv.querySelector<HTMLElement>(".tv-sticky")!.offsetHeight;
+  }));
   const gap = await page.evaluate(() => {
     const tv = document.querySelector<HTMLElement>(".tv")!;
     const pin = tv.querySelector<HTMLElement>(".tv-sticky")!;
-    scrollTo(0, tv.offsetHeight - pin.offsetHeight);
     const sheet = document.querySelector(".sheet")!.getBoundingClientRect();
     return { top: sheet.top - pin.getBoundingClientRect().top, below: pin.getBoundingClientRect().bottom - sheet.bottom };
   });

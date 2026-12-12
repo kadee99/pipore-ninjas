@@ -81,6 +81,8 @@ test("phone: the detail sheet returns to the same row and scroll position",async
  await page.getByLabel("Open reports").setInputFiles(synthetic());
  const row=page.getByRole("button",{name:/^85C7L at LED Mart/});
  await row.scrollIntoViewIfNeeded();
+ // Let the row finish its entrance; Playwright otherwise re-scrolls between click retries.
+ await row.evaluate(el=>Promise.all((el.closest("tr")??el).getAnimations({subtree:true}).map(a=>a.finished)));
  const y=await page.evaluate(()=>scrollY);
  expect(y).toBeGreaterThan(300);
  await row.click();

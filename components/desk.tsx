@@ -1,4 +1,5 @@
 "use client";
+import { scrollToEl } from "./scroll";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CaseInput, CaseResult, SafeError, ProgressEvent as EventSchema } from "@/shared/contract";
 import { changeCase, fetchEstimate, fetchReplays, lookupCase, runCase, type Estimate, type Replay } from "./api";
@@ -61,7 +62,7 @@ export function Desk() {
     if (!resultId || revealed.current === resultId.split(":")[0]) return;
     revealed.current = resultId.split(":")[0];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    verdictRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    scrollToEl(verdictRef.current);
   }, [resultId]);
 
   const poll = useCallback(async (by: { caseId: string } | { key: string }) => {
@@ -247,7 +248,7 @@ export function Desk() {
         onCheck={() => {
           const target = document.getElementById("ask");
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          scrollToEl(target);
           window.setTimeout(() => (document.querySelector<HTMLElement>(".check input, .check .primary"))?.focus({ preventScroll: true }), reduce ? 0 : 450);
         }}
       />
@@ -257,7 +258,7 @@ export function Desk() {
       <div className="layout">
         <main className="main" id="main">
           <section className="intro" aria-labelledby="ask">
-            <h2 id="ask" className="ask">
+            <h2 id="ask" className="ask" data-kinetic="">
               What did the customer show you?
             </h2>
             <p className="lede">

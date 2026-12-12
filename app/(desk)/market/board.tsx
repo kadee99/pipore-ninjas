@@ -243,6 +243,9 @@ export default function Board({ samples }: { samples: Listing[] }) {
   const [busy, wait] = useState(false);
   const rowRefs = useRef(new Map<string, HTMLButtonElement>());
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Where the list stood when the sheet opened. Locking the page can nudge the scroll under
+  // the sheet in some browsers, so the list is put back exactly before focus returns to the row.
+  const held = useRef(0);
   const { pairs, conflicts, all } = useMemo(() => compare(files ?? samples), [files, samples]);
   const needle = q.trim().toLowerCase();
   const matches = (p: Pair) =>
@@ -261,12 +264,17 @@ export default function Board({ samples }: { samples: Listing[] }) {
   }
   const choose = useCallback((p: Pair, openSheet: boolean) => {
     pick(key(p));
-    if (openSheet) setOpen(true);
+    if (openSheet) {
+      held.current = window.scrollY;
+      setOpen(true);
+    }
   }, []);
   const close = useCallback(() => {
     setOpen(false);
-    // Back to the same row: the list never scrolled underneath the sheet, so only focus moves.
-    requestAnimationFrame(() => active && rowRefs.current.get(key(active))?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: held.current, behavior: "instant" });
+      if (active) rowRefs.current.get(key(active))?.focus({ preventScroll: true });
+    });
   }, [active]);
 
   useEffect(() => {

@@ -61,6 +61,34 @@ export function Motion() {
     if (!fine()) return () => delete root.dataset.kinetic;
     root.dataset.cursor = "on";
 
+    // Inertial scrolling on the desk. The market board scrolls inside its own panes, and
+    // dialogs and text fields keep native scrolling.
+    let stopSmooth = () => {};
+    if (!location.pathname.startsWith("/market")) {
+      let alive = true;
+      import("lenis").then(({ default: Lenis }) => {
+        if (!alive) return;
+        const lenis = new Lenis({
+          autoRaf: true,
+          lerp: 0.1,
+          smoothWheel: true,
+          syncTouch: false,
+          prevent: (node: HTMLElement) => !!node.closest?.("dialog, textarea, select, [data-lenis-prevent]"),
+        });
+        root.dataset.smooth = "on";
+        (window as unknown as { __mkSmooth?: unknown }).__mkSmooth = lenis;
+        stopSmooth = () => {
+          lenis.destroy();
+          delete (window as unknown as { __mkSmooth?: unknown }).__mkSmooth;
+          delete root.dataset.smooth;
+        };
+      });
+      cleanups.push(() => {
+        alive = false;
+        stopSmooth();
+      });
+    }
+
     // Cursor: a dot that is exact and a ring that follows with a little lag.
     const dot = document.createElement("div");
     const ring = document.createElement("div");
