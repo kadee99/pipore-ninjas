@@ -5,6 +5,7 @@
 // built with plain SVG masks so it needs no WebGL and works on every browser.
 import { useEffect, useId, useRef } from "react";
 import { SHAPES, W, H, segmentsFor } from "./segment";
+import { Digit3D } from "./digit3d";
 
 const VB = { w: 1200, h: 480 };
 const CODE = { x: 150, y: 110, scale: 2.45 };
@@ -39,7 +40,7 @@ function Code({ code, other, layer }: { code: string; other: string; layer: "tag
   );
 }
 
-export function Hero({ onExample, onCheck, busy }: { onExample: () => void; onCheck: () => void; busy: boolean }) {
+export function Reveal() {
   const uid = useId().replace(/:/g, "");
   const svgRef = useRef<SVGSVGElement>(null);
   const dots = useRef<(SVGCircleElement | null)[]>([]);
@@ -122,11 +123,14 @@ export function Hero({ onExample, onCheck, busy }: { onExample: () => void; onCh
   }, []);
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" className="hero-title">
-        <span>Would you match</span> <span>a Rs 37,000 difference?</span>
-      </h1>
-
+    <section className="reveal" aria-labelledby="reveal-title">
+      <div className="reveal-head">
+        <h2 id="reveal-title">Look closer at the tag.</h2>
+        <p className="hero-hint">
+          Move across it to see what the customer&apos;s link really says. Same screen size, same brand, one different
+          digit: a different TV.
+        </p>
+      </div>
       <div className="hero-stage">
         <svg
           ref={svgRef}
@@ -180,9 +184,21 @@ export function Hero({ onExample, onCheck, busy }: { onExample: () => void; onCh
         </svg>
       </div>
 
+    </section>
+  );
+}
+
+export function Hero({ onExample, onCheck, busy }: { onExample: () => void; onCheck: () => void; busy: boolean }) {
+  return (
+    <section className="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" className="hero-title">
+        <span>Would you match</span> <span>a Rs 37,000 difference?</span>
+      </h1>
+      <Digit3D />
       <div className="hero-foot">
-        <p className="hero-hint">
-          Move across the tag to see what the customer&apos;s link really says. One digit, a different TV.
+        <p className="hero-lede">
+          MatchKaro checks the exact model behind a cheaper listing with Olostep, then lays out honest ways to keep the
+          sale while the customer waits.
         </p>
         <div className="hero-actions">
           <button type="button" className="primary" onClick={onExample} disabled={busy}>

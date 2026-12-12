@@ -306,9 +306,10 @@ test("hero reveal is described for screen readers and its button runs the exampl
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
-test("hero blob follows the pointer", async ({ page }) => {
+test("reveal blob follows the pointer", async ({ page }) => {
   await page.goto("/");
   const svg = page.locator(".hero-svg");
+  await svg.scrollIntoViewIfNeeded();
   const box = (await svg.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
   await page.waitForTimeout(600);
@@ -347,4 +348,16 @@ test("a recorded replay is labelled as real but not live, with no new credits", 
   await expect(page.locator(".trace")).toContainText("These calls happened in a real live check");
   await expect(page.locator(".trace .usage")).toContainText("Billed in the original run");
   await expect(page.locator(".trace .calls li")).toHaveCount(2);
+});
+
+test("the 3D digit is decorative, always moving, and still when motion is reduced", async ({ page }) => {
+  await page.goto("/");
+  const stage = page.locator(".d3-stage");
+  await expect(stage).toHaveAttribute("aria-hidden", "true");
+  await expect(stage.locator(".d3-seg")).toHaveCount(7);
+  const moving = await stage.locator(".d3-float").evaluate((el) => getComputedStyle(el).animationName);
+  expect(moving).toBe("d3-float");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const still = await stage.locator(".d3-float").evaluate((el) => getComputedStyle(el).animationName);
+  expect(still).toBe("none");
 });

@@ -11,8 +11,7 @@ import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
 import { pkt } from "./format";
 import { announce } from "./summary";
-import { Hero } from "./hero";
-import { Ticker } from "./ticker";
+import { Hero, Reveal } from "./hero";
 import { Logo } from "./logo";
 
 export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
@@ -187,7 +186,6 @@ export function Desk() {
 
   return (
     <div className="shell" data-mode={shownMode}>
-      <Ticker />
       <ModeBanner mode={shownMode} provenance={provenance} capturedAt={capturedAt} />
       <header className="top">
         <a className="wordmark" href="/" aria-label="MatchKaro home">
@@ -210,6 +208,8 @@ export function Desk() {
           window.setTimeout(() => (document.querySelector<HTMLElement>(".check input, .check .primary"))?.focus({ preventScroll: true }), reduce ? 0 : 450);
         }}
       />
+
+      <Reveal />
 
       <div className="layout">
         <main className="main" id="main">
