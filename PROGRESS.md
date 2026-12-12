@@ -86,3 +86,7 @@ Verified the four saved product pages and policy offline. Fixed an old price rep
 ### 12 Dec · Codex · feat/intelligence after 65a1f30
 
 Implemented bounded Olostep discovery and verification, HTTP-only sessions, SSE, case lookup, holds and full rechecks. Added a local capture script with explicit live flag. No paid calls. Node 24 typecheck, nine repository tests, production build and production HTTP smoke checks passed. An additional private run with saved pages substituted into the provider mock reproduced both same-model gaps. The lookup routes shared state in the local production process. No live API key here. A real capture, hosted persistence and frontend integration remain outstanding. Claude can now wire lookup and review. Show estimated credits before each full recheck and keep approval disabled.
+
+### 12 Dec · Integration · main 8a877c8
+
+Merged [PR #2](https://github.com/kadee99/pipore-ninjas/pull/2) and read back frontend instructions on main. Confirmed the capture script exits safely without the live flag on a production server. Zero live calls. Next Ahmad + Claude should sync main, build the desk and submit a draft PR per [FRONTEND.md](FRONTEND.md). No duplicate Playground runs. Codex owns backend fixes and PR integration.
