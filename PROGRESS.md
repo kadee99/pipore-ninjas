@@ -16,6 +16,10 @@
 
 Tested #3 at 421fb35 with #4 at 171b069 locally. Node 24 typecheck, production build, 13 unit tests and 24 browser tests passed with Chromium and SwiftShader. Without WebGL two animation checks failed. Separately reproduced a CLI failure on the synthetic capture from tests/replay.test.ts. The raw credential scan rejects the required seller authorization field. Keep both PRs open for corrections. No new Olostep calls from this review.
 
+### 12 Dec · Codex · PR #4 converter fix
+
+Replaced the raw keyword check with typed event validation, source URL checks and credential screening. The CLI regression uses a temporary synthetic case, including a seller authorization fact. It rejects unexpected headers, secret-like text, sequence errors and mixed cases. Strict types and 14 tests passed on Node 24 with both branches. No paid calls. The fixture list is still empty pending a real capture and human privacy review.
+
 ## How we synchronize
 
 1. Before each step, fetch the current main commit and this log. Check relevant branch changes, issues, PRs and comments since the last entry. Read the files you plan to touch. If working from an older checkout, reconcile changes before editing. Never discard another contributor's work.
