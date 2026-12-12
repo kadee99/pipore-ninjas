@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Check for an existing private capture first. Follow the [credit runbook](docs/credit-runbook.md) for the reference, one unseen pair and a sanitized replay PR. |
-| Karem + Codex | 55P7L control passed. Keep the capture private and reconcile dashboard usage before filming. |
+| Karem + Codex | 55P7L prices and review decision verified. Keep the capture private. Use the provider figure for the run. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -184,3 +184,9 @@ Karem's local CLI saved a private capture for the Lahore Centre and ShandaarBuy 
 ### 12 Dec · Submission README · de199d9
 
 Published and verified the README on main. It compares Ahmad’s reported historical prices, explains the model-dependent Olostep calls and distinguishes estimated credits from Karem’s provider report. The free walkthrough uses the illustrative example. No application changes or provider calls. Tested a local summary command on simulated data only. Next, Karem checks the saved control prices and unresolved conditions privately. Ahmad and Claude own the reviewed recording PR. Update the picker instructions when the recording lands.
+
+### 12 Dec · Saved 55P7L result verified
+
+Karem’s saved check shows Lahore Centre at Rs 161,500 (stock unknown) and ShandaarBuy at Rs 157,000 (in stock). This independently reproduces the Rs 4,500 difference in Ahmad’s earlier investigation. The stock check uses the competing listing. The decision was `needs_review` with no adjustment. Verify size, color and features, manufacturer authorization and exclusions or stacked offers before promising anything.
+
+The three responses reported 21 credits in total. The account-wide dashboard includes seven more credits than this run alone. A run-specific dashboard delta is unknown without a starting reading or matching usage records. No new calls or retries. Ahmad and Claude still own the reviewed mismatch recording PR.
