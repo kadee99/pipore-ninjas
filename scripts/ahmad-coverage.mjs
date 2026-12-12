@@ -32,12 +32,13 @@ const log = root+'/coverage.jsonl';
 const lock = root+'/coverage.lock';
 const out = root+'/ahmad-coverage.json';
 const store = 'lahorecentre.com', fss = 'fineservicesstore.com';
-const ceiling = 5500;
+const ceiling = 172; // Agreed maximum for this follow-up only.
 const digest = v => createHash('sha256').update(v).digest('hex');
 const domain = u => new URL(u).hostname.replace(/^www\./,'');
 const norm = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const safe = msg => { throw new Error(msg); };
 const tasks = new Map();
+const scanned = new Set();
 let token, left, cap, spent = 0, calls = 0;
 
 const plainBody = url => ({ url_to_scrape: url, formats: ['markdown'] });
@@ -49,7 +50,10 @@ export function plan(report) {
   const priced = new Map();
   for (const o of offers) if (o.site === store && o.price) priced.set(o.model, o.price);
   const reads = [], seen = new Set();
-  const add = (url, why) => { const u = productUrl(url, domain(url) === store); if (u && !seen.has(u)) { seen.add(u); reads.push({ url: u, why }); } };
+  const add = (url, why) => {
+    const expected = why.startsWith('ledmart') ? 'ledmart.pk' : why.startsWith('shophive') ? 'shophive.com' : store;
+    const u = productUrl(url, expected === store);
+    if (u && domain(u) === expected && !u.includes('?') && !seen.has(u)) { seen.add(u); reads.push({ url: u, why }); } };
   for (const o of offers) if (o.site === 'ledmart.pk' && (o.price == null || o.stock == null)) add(o.url, o.price == null ? 'ledmart price' : 'ledmart stock');
   for (const o of offers) if (o.site === 'shophive.com' && o.price == null) add(o.url, 'shophive price');
   for (const m of matches) if (m.store.stock == null) add(m.store.url, 'store stock');
@@ -62,7 +66,7 @@ export function plan(report) {
 /** Short, contact-free text for the stock line and every price seen. Exported for tests. */
 export function evidence(md) {
   const clean = s => s.replace(/\+?\d[\d\s-]{8,}\d/g, '[number]').replace(/\S+@\S+/g, '[email]').replace(/\s+/g, ' ').trim().slice(0, 140);
-  const lines = String(md).split('\n');
+  const lines = String(md).split(/^## |^Related products|^You may also like/im)[0].split('\n');
   const stockLine = lines.find(l => /\b(in stock|out of stock|sold out|available on request|pre-?order|back ?order)\b/i.test(l));
   const stock = !stockLine ? null : /out of stock|sold out/i.test(stockLine) ? 'out_of_stock'
     : /available on request|pre-?order|back ?order/i.test(stockLine) ? 'on_request' : 'in_stock';
@@ -97,7 +101,7 @@ async function api(path, body) {
 async function balance() {
   const d = await api('user/credits/info');
   if (!Number.isSafeInteger(d.credits) || d.credits < 0) safe('Cannot confirm a nonnegative integer balance. Stop.');
-  if (d.allow_usage !== true) safe('Cannot confirm usage permission. Stop.');
+  if (d.allow_usage !== true && d.credits !== 0) safe('Cannot confirm usage permission. Stop.');
   if (!(d.active_subscription == null || d.active_subscription?.id === 'SUB_BASE')) safe('Cannot confirm base plan. Stop.');
   return d.credits;
 }
@@ -106,6 +110,7 @@ function journal(row) { appendFileSync(log, JSON.stringify(row)+'\n', { mode: 0o
 async function run(kind, body, cost, extract) {
   const key = id(kind, body);
   if (tasks.has(key)) return tasks.get(key).data;
+  if (scanned.has(key)) return null;
   if (Math.min(cap - spent, left) < cost) return null;
   if (await balance() !== left) safe('Balance changed outside this job. Check dashboard.');
   journal({ id: key, kind, time: new Date().toISOString(), pending: true });
@@ -133,8 +138,8 @@ async function read(url, why) {
     try {
       const p = product(url, md, {}, 'cov', site === store ? 'store' : 'competitor', 'cov').p;
       return { url, site, at, why, model: p.modelNormalized.value, price: p.pricePkr.value, priceStatus: p.pricePkr.status,
-        stock: p.stock.value ?? e.stock, stockExcerpt: e.stockExcerpt, pricesSeen: e.pricesSeen };
-    } catch (err) { return { url, site, at, why, reason: String(err.message).slice(0, 60), ...e }; }
+        stock: p.stock.value, stockExcerpt: p.stock.value === e.stock ? e.stockExcerpt : null, pricesSeen: e.pricesSeen };
+    } catch (err) { return { url, site, at, why, reason: 'unverified product', stock: null, pricesSeen: e.pricesSeen }; }
   });
 }
 
@@ -162,9 +167,12 @@ async function main() {
   if (!existsSync(source)) safe('Private report missing. Run on the original scanner checkout.');
   const work = plan(JSON.parse(readFileSync(source, 'utf8')));
   // Never send a request the scanner already sent in identical form.
-  const scanned = new Set();
-  if (existsSync(marketLog)) for (const row of readFileSync(marketLog, 'utf8').trim().split('\n').filter(Boolean)) scanned.add(JSON.parse(row).id);
+
+  if (!existsSync(marketLog)) safe('Private report ledger missing. Stop.');
+  for (const row of readFileSync(marketLog, 'utf8').trim().split('\n').filter(Boolean)) scanned.add(JSON.parse(row).id);
   work.reads = work.reads.filter(r => !scanned.has(id('scrapes', plainBody(r.url))));
+  work.counts = work.reads.reduce((a,r) => (a[r.why]=(a[r.why]||0)+1,a),{});
+  work.maxCost = Math.min(ceiling, work.reads.length + (work.fss ? 16 + 2 * work.priced.size : 0));
   if (mode === undefined) {
     console.log('Offline plan. No requests sent.');
     console.log('Fine Services Store discovery:', work.fss ? 'map 1, fallback search 15, up to 2 reads per priced store model' : 'already covered');
@@ -183,9 +191,10 @@ async function main() {
     if (existsSync(log)) for (const row of readFileSync(log, 'utf8').trim().split('\n').filter(Boolean)) { const t = JSON.parse(row); tasks.set(t.id, t); }
     if ([...tasks.values()].some(t => t.pending)) safe('Interrupted request. Review the ledger and dashboard before any more work.');
     left = await balance();
-    if (left > ceiling) safe('Balance exceeds the expected promotional allocation.');
+
     cap = Number(limit);
     if (cap > left) safe('Requested limit exceeds current balance. Check --balance.');
+    if (cap > ceiling) safe('Requested limit exceeds the agreed follow-up maximum.');
     await coverage(work);
     console.log(save());
   } finally { unlinkSync(lock); }
