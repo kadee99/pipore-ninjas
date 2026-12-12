@@ -30,6 +30,7 @@ export function Desk() {
   const [error, setError] = useState<SafeError | null>(null);
   const [caseId, setCaseId] = useState<string | null>(null);
   const [hosts, setHosts] = useState<[string | null, string | null]>([null, null]);
+  const [runReplay, setRunReplay] = useState<Replay | null>(null);
   const [drawer, setDrawer] = useState<string[] | "all" | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -107,6 +108,7 @@ export function Desk() {
       setRunMode(input.mode);
       const host = (u: string) => new URL(u).hostname.replace(/^www\./, "");
       setHosts(input.mode === "live" ? [host(input.storeUrl), host(input.competitorUrl)] : [null, null]);
+      setRunReplay(input.mode === "replay" ? (replays?.find((r) => r.id === input.replayId) ?? null) : null);
       setPhase("running");
       setEvents([]);
       setResult(null);
@@ -133,7 +135,7 @@ export function Desk() {
         inFlight.current = false;
       }
     },
-    [poll],
+    [poll, replays],
   );
 
   const hold = useCallback(
@@ -176,12 +178,14 @@ export function Desk() {
   };
 
   const shownMode: Mode = phase === "idle" ? mode : runMode;
-  const provenance = result?.provenance ?? (shownMode === "replay" ? "illustrative" : null);
+  const provenance =
+    result?.provenance ?? (shownMode === "replay" ? (phase === "idle" ? "illustrative" : (runReplay?.provenance ?? "illustrative")) : null);
+  const capturedAt = runReplay?.capturedAt ?? null;
   const running = phase === "running" || phase === "recovering";
 
   return (
     <div className="shell" data-mode={shownMode}>
-      <ModeBanner mode={shownMode} provenance={provenance} capturedAt={result?.finishedAt ?? null} />
+      <ModeBanner mode={shownMode} provenance={provenance} capturedAt={capturedAt} />
       <header className="top">
         <a className="wordmark" href="/" aria-label="MatchKaro home">
           <Mark />
@@ -247,7 +251,15 @@ export function Desk() {
           </p>
         </main>
 
-        <Trace events={events} result={result} phase={phase} mode={shownMode} onEvidence={setDrawer} />
+        <Trace
+          events={events}
+          result={result}
+          phase={phase}
+          mode={shownMode}
+          provenance={provenance}
+          capturedAt={capturedAt}
+          onEvidence={setDrawer}
+        />
       </div>
 
       <footer className="foot">
@@ -299,8 +311,8 @@ function ModeBanner({ mode, provenance, capturedAt }: { mode: Mode; provenance: 
     );
   return (
     <div className="banner banner-example" role="status">
-      {provenance === "recorded" && capturedAt
-        ? `Recorded run from ${pkt(capturedAt)}, replayed. Not a live check.`
+      {provenance === "recorded"
+        ? `Recorded run${capturedAt ? ` from ${pkt(capturedAt)}` : ""}, replayed. Real Olostep results, but not a live check. No new calls are made.`
         : "Example data. Saved page observations, not a live check. No Olostep calls are made."}
     </div>
   );

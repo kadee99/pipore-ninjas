@@ -1,13 +1,21 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { CaseResult, ProgressEvent as EventSchema, Stage } from "@/shared/contract";
-import { seconds, stages, toolText } from "./format";
+import { pkt, seconds, stages, toolText } from "./format";
 import type { Mode, Phase } from "./desk";
 
 type ToolEvent = Extract<EventSchema, { type: "tool" }>;
-type Props = { events: EventSchema[]; result: CaseResult | null; phase: Phase; mode: Mode; onEvidence: (ids: string[]) => void };
+type Props = {
+  events: EventSchema[];
+  result: CaseResult | null;
+  phase: Phase;
+  mode: Mode;
+  provenance: "illustrative" | "recorded" | null;
+  capturedAt: string | null;
+  onEvidence: (ids: string[]) => void;
+};
 
-export function Trace({ events, result, phase, mode, onEvidence }: Props) {
+export function Trace({ events, result, phase, mode, provenance, capturedAt, onEvidence }: Props) {
   const [open, setOpen] = useState(false);
 
   // One row per Olostep call, updated in place as its state changes.
@@ -29,7 +37,8 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
     return m;
   }, [result]);
 
-  const illustrative = mode === "replay" && (result?.provenance ?? "illustrative") === "illustrative";
+  const illustrative = mode === "replay" && (provenance ?? "illustrative") === "illustrative";
+  const recorded = mode === "replay" && provenance === "recorded";
   const running = phase === "running" || phase === "recovering";
   const estimated = calls.reduce((n, c) => n + c.creditsEstimated, 0);
   const reportedAll = calls.length > 0 && calls.every((c) => c.creditsReported !== undefined);
@@ -45,7 +54,9 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
       <button type="button" className="trace-toggle" aria-expanded={open || running} onClick={() => setOpen((v) => !v)}>
         <span id="trace-title">Agent trace</span>
         <span className="trace-count">
-          {illustrative ? "example, no calls" : calls.length === 1 ? "1 Olostep call" : `${calls.length} Olostep calls`}
+          {illustrative
+            ? "example, no calls"
+            : `${recorded ? "recorded, " : ""}${calls.length === 1 ? "1 Olostep call" : `${calls.length} Olostep calls`}`}
         </span>
       </button>
 
@@ -54,6 +65,12 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
           <Outline />
         ) : (
           <>
+            {recorded && (
+              <p className="trace-empty">
+                These calls happened in a real live check{capturedAt ? ` on ${pkt(capturedAt)}` : ""}. Replaying them makes no new
+                Olostep calls and uses no credits.
+              </p>
+            )}
             <ol className="stages" aria-label="Investigation stages">
               {stages.map((s) => (
                 <li key={s.id} data-state={stageState.get(s.id) ?? "pending"}>
@@ -76,7 +93,7 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
                   <span style={{ width: `${Math.min(100, (used / max) * 100)}%` }} />
                 </div>
                 <p>
-                  <b>{used}</b> of {max} credits {usedIsBilled ? "billed" : "estimated so far"}
+                  <b>{used}</b> of {max} credits {usedIsBilled ? (recorded ? "billed in the original run" : "billed") : "estimated so far"}
                 </p>
               </div>
             )}
@@ -116,7 +133,7 @@ export function Trace({ events, result, phase, mode, onEvidence }: Props) {
                   <dd>{result?.usage.calls ?? calls.length}</dd>
                 </div>
                 <div>
-                  <dt>Credits billed</dt>
+                  <dt>{recorded ? "Billed in the original run" : "Credits billed"}</dt>
                   <dd>
                     {result
                       ? result.usage.creditsReported ?? "Not reported"

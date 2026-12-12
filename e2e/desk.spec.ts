@@ -315,3 +315,36 @@ test("hero blob follows the pointer", async ({ page }) => {
   const cx = Number(await svg.locator("mask circle").first().getAttribute("cx"));
   expect(cx).toBeLessThan(1200 * 0.35);
 });
+
+test("a recorded replay is labelled as real but not live, with no new credits", async ({ page }) => {
+  await page.route("**/api/replays", (r) =>
+    r.fulfill({
+      json: [
+        { id: "tcl-55", title: "TCL 55P7L vs 55P6L", capturedAt: null, provenance: "illustrative" },
+        { id: "tcl-55-recorded", title: "TCL 55P7L vs 55P6L, recorded", capturedAt: "2026-12-12T13:00:00.000Z", provenance: "recorded" },
+      ],
+    }),
+  );
+  await page.goto("/");
+  const result = await liveResult(page);
+  result.mode = "replay";
+  result.provenance = "recorded";
+  const m = { caseId: "case-live-1", mode: "replay", provenance: "recorded" };
+  const events = liveEvents(result)
+    .filter((e) => e.caseId === "case-live-1" && e.type !== "accepted")
+    .map((e, i) => ({ ...e, ...m, seq: i + 1 }));
+  await page.route("**/api/cases", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+      body: sse([{ ...m, seq: 0, type: "accepted", estimate: { maxCredits: 0 } }, ...events]),
+    }),
+  );
+  await page.getByLabel("Example case").selectOption("tcl-55-recorded");
+  await page.getByRole("button", { name: /^Run the example: TCL 55P7L vs 55P6L, recorded/ }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 18:00 PKT");
+  await expect(page.locator(".trace")).toContainText("These calls happened in a real live check");
+  await expect(page.locator(".trace .usage")).toContainText("Billed in the original run");
+  await expect(page.locator(".trace .calls li")).toHaveCount(2);
+});
