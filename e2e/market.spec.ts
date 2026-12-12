@@ -110,3 +110,20 @@ test("98C7K keeps the recording and the later follow-up apart",async({page})=>{
  await expect(aside).toContainText("The recording above still shows stock unknown.");
  await expect(aside).toContainText("No adjustment approved");
 });
+
+test("the six-digit price gap stays together on laptops and small phones",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ for(const width of [1366,1093,390,320]){
+  await page.setViewportSize({width,height:768});
+  await page.goto("/market");
+  const offer=page.getByRole("button",{name:/85C8L at ShandaarBuy/});
+  await expect(offer).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  if(width<960) await offer.click();
+  const amount=page.locator("aside [class*=gapNum]");
+  await expect(amount).toHaveText("Rs 111,500");
+  await expect(amount).toBeVisible();
+  expect(await amount.evaluate(el=>el.getBoundingClientRect().height<=parseFloat(getComputedStyle(el).lineHeight)+1)).toBe(true);
+ }
+});
