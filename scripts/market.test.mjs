@@ -11,7 +11,7 @@ import {appendFileSync,writeFileSync,readFileSync} from 'node:fs';
 let credits=+readFileSync('balance','utf8');
 global.fetch=async (u,opts)=>{
   if(!u.startsWith('https://api.olostep.com/'))throw Error();
-  if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:true});
+  if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:true,...JSON.parse(process.env.CHECK_STUB||'{}')});
   const b=JSON.parse(opts.body);
   const cost=u.endsWith('maps')?1:u.endsWith('searches')?15:b.llm_extract?10:1;
   const debit=process.env.BAD==='extra'?cost+1:cost;
@@ -74,4 +74,30 @@ test('requires free-only acknowledgement and stops after unexpected debit',t=>{
   assert.equal(read('balance'),'136');
   assert.equal(run(['--pilot'],{BAD:'extra'}).status,1);
   assert.equal(read('balance'),'134');
+});
+
+test('documented SUB_BASE fallback permits a balance read and opted-in pilot',t=>{
+  const {run,read}=setup(t);
+  const opts={CHECK_STUB:JSON.stringify({active_subscription:{id:'SUB_BASE'}})};
+  const result=run(['--balance'],opts);
+  assert.equal(result.status,0,result.stderr);
+  assert.match(result.stdout,/Available credits: 136/);
+  assert.equal(read('calls'),'');
+  assert.equal(run(['--pilot'],opts).status,0);
+  assert.equal(read('balance'),'75');
+});
+for(const [name,fields,reason] of [
+  ['paid',{active_subscription:{id:'SUB_PRO'}},'base plan'],
+  ['unknown plan',{active_subscription:{}},'base plan'],
+  ['denied',{allow_usage:false},'usage permission'],
+  ['malformed',{credits:'136'},'integer balance']
+])test(name+' response blocks paid dispatch without exposing provider data',t=>{
+  const {run,read}=setup(t);
+  for(const flag of ['--balance','--pilot']){
+    const result=run([flag],{CHECK_STUB:JSON.stringify({...fields,private_field:'secret-value'})});
+    assert.equal(result.status,1);
+    assert.match(result.stderr,new RegExp(reason));
+    assert.doesNotMatch(result.stdout+result.stderr,/secret-value|SUB_PRO/);
+    assert.equal(read('calls'),'');
+  }
 });
