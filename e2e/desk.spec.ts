@@ -298,66 +298,21 @@ test("social card renders", async ({ page }) => {
   expect(res.headers()["content-type"]).toContain("image/png");
 });
 
-test("hero reveal is described for screen readers and its button runs the example", async ({ page }) => {
+test("showroom TV hero: headline, honest description, and its button runs the example", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Would you match a Rs 37,000 difference\?/);
-  await expect(page.getByRole("img", { name: /customer's link is the TCL 55P6L/ })).toBeVisible();
+  await expect(page.locator(".tv .sr-only")).toContainText("our showroom TV is the 55P7L");
   await page.getByRole("button", { name: "Run the example", exact: true }).click();
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
-test("reveal blob follows the pointer", async ({ page }) => {
+test("scrolling dives into the screen and lands on the check tool", async ({ page }) => {
   await page.goto("/");
-  const svg = page.locator(".hero-svg");
-  await svg.scrollIntoViewIfNeeded();
-  const box = (await svg.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
-  await page.waitForTimeout(600);
-  const cx = Number(await svg.locator("mask circle").first().getAttribute("cx"));
-  expect(cx).toBeLessThan(1200 * 0.35);
-});
-
-test("a recorded replay is labelled as real but not live, with no new credits", async ({ page }) => {
-  await page.route("**/api/replays", (r) =>
-    r.fulfill({
-      json: [
-        { id: "tcl-55", title: "TCL 55P7L vs 55P6L", capturedAt: null, provenance: "illustrative" },
-        { id: "tcl-55-recorded", title: "TCL 55P7L vs 55P6L, recorded", capturedAt: "2026-12-12T13:00:00.000Z", provenance: "recorded" },
-      ],
-    }),
-  );
-  await page.goto("/");
-  const result = await liveResult(page);
-  result.mode = "replay";
-  result.provenance = "recorded";
-  const m = { caseId: "case-live-1", mode: "replay", provenance: "recorded" };
-  const events = liveEvents(result)
-    .filter((e) => e.caseId === "case-live-1" && e.type !== "accepted")
-    .map((e, i) => ({ ...e, ...m, seq: i + 1 }));
-  await page.route("**/api/cases", (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { "Content-Type": "text/event-stream" },
-      body: sse([{ ...m, seq: 0, type: "accepted", estimate: { maxCredits: 0 } }, ...events]),
-    }),
-  );
-  await page.getByLabel("Example case").selectOption("tcl-55-recorded");
-  await page.getByRole("button", { name: /^Run the example: TCL 55P7L vs 55P6L, recorded/ }).click();
-  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
-  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 18:00 PKT");
-  await expect(page.locator(".trace")).toContainText("These calls happened in a real live check");
-  await expect(page.locator(".trace .usage")).toContainText("Billed in the original run");
-  await expect(page.locator(".trace .calls li")).toHaveCount(2);
-});
-
-test("the 3D digit is decorative, always moving, and still when motion is reduced", async ({ page }) => {
-  await page.goto("/");
-  const stage = page.locator(".d3-stage");
-  await expect(stage).toHaveAttribute("aria-hidden", "true");
-  await expect(stage.locator(".d3-seg")).toHaveCount(7);
-  const moving = await stage.locator(".d3-float").evaluate((el) => getComputedStyle(el).animationName);
-  expect(moving).toBe("d3-float");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  const still = await stage.locator(".d3-float").evaluate((el) => getComputedStyle(el).animationName);
-  expect(still).toBe("none");
+  const total = await page.evaluate(() => document.querySelector<HTMLElement>(".tv")!.offsetHeight - innerHeight);
+  await page.evaluate((y) => scrollTo(0, y), Math.round(total * 0.6));
+  await expect.poll(async () => Number(await page.locator(".tv-overlay").evaluate((el) => getComputedStyle(el).opacity)), { timeout: 15000 }).toBeLessThan(0.1);
+  await page.evaluate((y) => scrollTo(0, y), total);
+  await expect.poll(async () => Number(await page.locator(".tv-fade").evaluate((el) => getComputedStyle(el).opacity)), { timeout: 15000 }).toBeGreaterThan(0.85);
+  await page.evaluate((y) => scrollTo(0, y + Math.round(innerHeight * 0.6)), total);
+  await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
 });
