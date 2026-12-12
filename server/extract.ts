@@ -123,7 +123,7 @@ export function product(
     /^(?:availability\s*:?\s*)?in stock\b/i.test(l),
   );
   const no = lines.find((l) =>
-    /^(?:availability\s*:?\s*)?(?:sold out|out of stock|backorder)\b/i.test(l),
+    /^(?:availability\s*:?\s*)?(?:sold out|(?:currently\s+)?out of stock|backorder)\b/i.test(l),
   );
   const call = lines.find((l) => /confirm.*stock|stock.*confirm/i.test(l));
   const declared = lines.find((l) =>
