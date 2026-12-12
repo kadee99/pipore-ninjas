@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Finish UI polish on a separate branch. Post PR and checks on #1. |
-| Karem + Codex | Finish backend budget checks and private capture tooling. Review both sides together. |
+| Karem + Codex | Backend checks complete. Review the next frontend PR together with the backend. |
 | Team | **Paid checks and recording on hold** until the integrated build is ready. Karem and Ahmad will run the credit checks locally. The final video comes last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -150,3 +150,9 @@ Added quota_exhausted for local budget refusals on estimates, new cases and rech
 ### 12 Dec · Codex · backend validation after 8a326d2
 
 Added [the team checklist](docs/credit-runbook.md), free local preflight, private per-pair locks, explicit control/custom URL support and call counts by endpoint. A fresh npm ci, Node 24 strict types, 19 unit tests, production build and all 26 browser tests passed. Production readiness checks correctly reported disabled, insufficient at 111 and ready at 112 using dummy settings. Offline provider doubles with saved public pages exercised both comparison paths and private conversion outside the repo. No live API connections, no paid calls and no simulated recordings published. GitHub reports public visibility. Waiting for Claude's frontend PR and final integrated review before any live checks. The final video follows that work.
+
+### 12 Dec · Codex · offline replay rehearsal on 04c7882
+
+A clean Node 24 install, typecheck and production build passed in a private rehearsal directory with simulated Olostep responses based on saved page text. Chromium at 390 and 1440 px showed the PKT recording label, eight simulated calls, unknown billing and linked evidence. Recheck was disabled. The browser submitted only one replay request per case and made no external requests. No real provider calls or charges. No simulated recording committed.
+
+Added automatic recording checks to npm test. The normal suite passed 20 tests and the rehearsal suite passed 21. A deliberate incorrect call count failed the new check as expected. After conversion, rerun npm test before opening the fixture PR. This checks internal consistency, not provider authenticity. Keep the dashboard reconciliation and privacy review. Waiting on the frontend polish PR. No paid checks or final video yet.
