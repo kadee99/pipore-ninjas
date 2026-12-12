@@ -12,6 +12,10 @@
 | Karem + Codex | Validate the first paid local capture when credentials are available. |
 | Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
 
+### 12 Dec · Codex · PR #4 converter fix
+
+Replaced the raw keyword check with typed event validation, source URL checks and credential screening. The CLI regression uses a temporary synthetic case, including a seller authorization fact. It rejects unexpected headers, secret-like text, sequence errors and mixed cases. Strict types and 14 tests passed on Node 24 with both branches. No paid calls. The fixture list is still empty pending a real capture and human privacy review.
+
 ## How we synchronize
 
 1. Before each step, fetch the current main commit and this log. Check relevant branch changes, issues, PRs and comments since the last entry. Read the files you plan to touch. If working from an older checkout, reconcile changes before editing. Never discard another contributor's work.

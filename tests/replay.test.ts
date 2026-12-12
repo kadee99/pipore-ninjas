@@ -40,6 +40,36 @@ test("replaying re-emits original events and relabels the result as recorded", a
     ProgressEvent.parse({ ...e, caseId: "new-case", mode: "replay", provenance: "recorded", seq: i + 1 });
 });
 
-test("the public list stays illustrative-only until a real capture is committed", () => {
-  expect(replayList()).toEqual([{ id: "tcl-55", title: "TCL 55P7L vs 55P6L", capturedAt: null, provenance: "illustrative" }]);
+test("the illustrative entry stays first when recordings are added", () => {
+  expect(replayList().slice(0,1)).toEqual([{ id: "tcl-55", title: "TCL 55P7L vs 55P6L", capturedAt: null, provenance: "illustrative" }]);
+});
+
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+test("converter accepts seller authorization and rejects headers, private text and mixed streams", () => {
+  const cwd = mkdtempSync(join(tmpdir(), "matchkaro-"));
+  try {
+    mkdirSync(join(cwd, "fixtures/replay"), {recursive:true});
+    const data = capture();
+    const last = data.events.at(-1)!;
+    if (!("result" in last)) throw Error("Missing result");
+    const result = last.result;
+    result.finishedAt = data.capturedAt;
+    result.usage.calls = 1;
+    const run = (events: unknown[]) => {
+      writeFileSync(join(cwd, "in.json"), JSON.stringify({events,capturedAt:data.capturedAt}));
+      return spawnSync(process.execPath,[resolve("scripts/make-replay.mjs"),"in.json","--id","cli-test","--title","Offline test"],{cwd,encoding:"utf8"});
+    };
+    for (const extra of [{Authorization:"Bearer fake"}, {summary:"Bearer test"}, {caseId:"other"}, {seq:99}]) {
+      const events = structuredClone(data.events);
+      Object.assign(events[2],extra);
+      expect(run(events).status).toBe(1);
+    }
+    const ok = run(data.events);
+    expect(ok.status,ok.stderr).toBe(0);
+    expect(recordedReplays([JSON.parse(readFileSync(join(cwd,"fixtures/replay/cli-test.json"),"utf8"))])).toHaveLength(1);
+  } finally { rmSync(cwd,{recursive:true,force:true}); }
 });
