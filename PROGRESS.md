@@ -238,3 +238,7 @@ Merged #9 at 31e7132 after typecheck, 22 unit tests, production build and both r
 Market intelligence adds a public selection of sourced comparisons plus browser-only file import for one or two scanner reports. Recomputes price differences, flags conflicting observations and separates manager review from approval. The README and [demo notes](docs/demo.md) cover the handoff.
 
 On the feature branch, 26 unit tests, typecheck and production build passed. Both viewport tests passed after scoping the error selector to the page. A keyboard timeout under concurrent load passed on a serial rerun. A separate synthetic large-file check verified filtering, copy, clearing on refresh and no network requests during import. Team files stay private. No live availability or price guarantee.
+
+### 13 Dec · Market intelligence merged in #10
+
+Integrated at 561eec6. The initial desktop scroll regression timed out under software WebGL. Lowering resolution alone was insufficient. Software rasterizers now animate the TV artwork directly. Hardware WebGL retains the 3D showroom. New production build and typecheck passed with 26 unit tests and all 39 browser tests, including the unchanged scroll timeout. No new provider calls. Rehearse on the recording machine before filming. The walkthrough in [docs/demo.md](docs/demo.md) uses saved evidence and does not require a key.
