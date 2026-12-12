@@ -68,7 +68,7 @@ function sameLoopbackOrigin(origin: string, host: string) {
     return false;
   }
 }
-function enabled(req: Request) {
+function configured(req: Request) {
   const u = new URL(req.url);
   const host = req.headers.get("host") || u.host;
   const origin = req.headers.get("origin");
@@ -78,22 +78,39 @@ function enabled(req: Request) {
     (!origin || sameLoopbackOrigin(origin, host)) &&
     !process.env.VERCEL &&
     process.env.MATCHKARO_LIVE === "1" &&
-    !!process.env.OLOSTEP_API_KEY?.trim() &&
-    db.spent + maxCredits <= Number(process.env.MATCHKARO_CREDIT_LIMIT ?? 500)
+    !!process.env.OLOSTEP_API_KEY?.trim()
   );
 }
+// Local admission only. This is a per-process estimate, never the provider balance.
+function availability(req: Request) {
+  const limit = Number(process.env.MATCHKARO_CREDIT_LIMIT ?? 500);
+  if (!configured(req) || !Number.isSafeInteger(limit) || limit < 0) {
+    return {
+      liveEnabled: false, maxCredits, code: "live_disabled" as const,
+      reason: "Live checks require an enabled local server, key and valid credit limit.",
+    };
+  }
+  const remainingEstimated = Math.max(0, limit - db.spent);
+  if (remainingEstimated < maxCredits) {
+    return {
+      liveEnabled: false, maxCredits, remainingEstimated, code: "quota_exhausted" as const,
+      reason: "This server has insufficient local budget for another check. No new Olostep calls were made.",
+    };
+  }
+  return { liveEnabled: true, maxCredits, remainingEstimated } as const;
+}
+
+function refusal(req: Request) {
+  if (!cookies(req)) return disabled();
+  const status = availability(req);
+  if (status.liveEnabled) return null;
+  return fail(status.code, status.reason, 403);
+}
+
 export function estimate(req: Request) {
-  const liveEnabled = enabled(req);
-  return Response.json(
-    {
-      liveEnabled,
-      maxCredits,
-      reason: liveEnabled
-        ? undefined
-        : "Requires a local server, key, live opt-in and sufficient credit budget.",
-    },
-    { headers: headers(req, cookies(req) || crypto.randomUUID()) },
-  );
+  return Response.json(availability(req), {
+    headers: headers(req, cookies(req) || crypto.randomUUID()),
+  });
 }
 function cleanup() {
   for (const [id, row] of db.cases)
@@ -124,13 +141,13 @@ async function run(
     return rec ? replayRecorded(id, rec, emit) : example(id);
   }
   db.spent += maxCredits;
-  let billed = 0;
+  let accounted = 0;
   try {
     return await investigate(id, input, emit, (n) => {
-      billed += n;
+      accounted += n;
     });
   } finally {
-    db.spent -= maxCredits - billed;
+    db.spent -= maxCredits - accounted;
   }
 }
 const invalid = () =>
@@ -160,8 +177,10 @@ export async function submit(req: Request) {
       return duplicate();
     return new Response(existing.events.map(wire).join(""), { headers: h });
   }
-  if (input.mode === "live" && (!cookies(req) || !enabled(req)))
-    return disabled();
+  if (input.mode === "live") {
+    const rejected = refusal(req);
+    if (rejected) return rejected;
+  }
   if (input.mode === "replay" && input.replayId !== demoId && !findRecorded(input.replayId))
     return fail("not_found", "Unknown example.", 404);
   if (db.cases.size >= 500)
@@ -287,7 +306,9 @@ export async function change(
       },
     };
   } else {
-    if (row.input.mode !== "live" || !enabled(req)) return disabled();
+    if (row.input.mode !== "live") return disabled();
+    const rejected = refusal(req);
+    if (rejected) return rejected;
     row.busy = true;
     try {
       next = {

@@ -14,9 +14,11 @@ The sales desk distinguishes the difference between unlike models from two separ
 
 ## Local live trial
 
+Start with the [team checklist and credit controls](docs/credit-runbook.md). From another terminal, run `node scripts/capture.mjs` without arguments for a free local readiness check. It never contacts Olostep in this mode.
+
 1. Copy .env.example to .env.local on the team machine. Enter one Olostep key there and set MATCHKARO_LIVE=1. Keep the server on loopback without tunnels or proxies. Restart after configuration changes.
 2. Start the production build with npm start. Fetch /api/estimate first to establish the HTTP-only session. Example mode requires no provider account.
-3. Optional paid capture with the reference pair only — run `node scripts/capture.mjs --live` once. This makes a fresh check and saves the successful original stream privately in .local. Review and redact it before preparing a recorded example. The public picker currently includes only illustrative data.
+3. Optional paid capture with the reference pair — run `node scripts/capture.mjs --live` once. This makes a fresh check and saves the successful original stream privately in .local. Review and redact it before preparing a recorded example. A private marker guards against a second CLI run on the same links. The public picker currently includes only illustrative data.
 4. Budget up to 112 estimated credits per full check or recheck, including a possible fallback search. The default 500-credit estimate limit applies per server process and resets at restart. Check actual billing in Olostep. Never expose the server publicly with live mode enabled.
 
 Cases expire after one hour. Status, request keys and budgets are held in memory on a single process. Hosted live checks remain disabled. Provider responses in automated tests are simulated. Ahmad [reported a local live investigation](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7652851154). The example remains illustrative.

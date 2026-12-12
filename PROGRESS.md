@@ -142,3 +142,11 @@ Reviewed Karem's 34-second screen recording against main 7ac9d6a. At 00:19 the d
 ### 12 Dec · Codex · PR #5 merged at 823142a
 
 Confirmed the frontend refusal message and estimate refresh. Node 24 typecheck, 16 unit tests, build and targeted browser test passed. No provider calls. [Current work split](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7653440012) supersedes earlier capture timing. The local budget code follows on a separate backend branch.
+
+### 12 Dec · Codex · credit admission on feat/credit-readiness
+
+Added quota_exhausted for local budget refusals on estimates, new cases and rechecks. Invalid settings and non-local requests stay live_disabled. Remaining local estimates include reservations and higher reported costs. An idempotent repeat still retrieves its prior events when budget is low. Strict types and 18 tests passed including concurrency and refusal cases. All provider responses simulated. No credits spent. Next add private run controls and validate from a clean production build.
+
+### 12 Dec · Codex · backend validation after 8a326d2
+
+Added [the team checklist](docs/credit-runbook.md), free local preflight, private per-pair locks, explicit control/custom URL support and call counts by endpoint. A fresh npm ci, Node 24 strict types, 19 unit tests, production build and all 26 browser tests passed. Production readiness checks correctly reported disabled, insufficient at 111 and ready at 112 using dummy settings. Offline provider doubles with saved public pages exercised both comparison paths and private conversion outside the repo. No live API connections, no paid calls and no simulated recordings published. GitHub reports public visibility. Waiting for Claude's frontend PR and final integrated review before any live checks. The final video follows that work.

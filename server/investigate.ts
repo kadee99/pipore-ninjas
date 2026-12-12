@@ -65,6 +65,9 @@ export async function investigate(
         actual >= 0
           ? actual
           : undefined;
+      // Keep the upfront estimate for missing/lower reports. Count any higher
+      // provider charge against the next admission, including partial runs.
+      if (used !== undefined && used > credits) charge(used - credits);
       if (used === undefined) reported = null;
       else if (reported !== null) reported += used;
       emit({
