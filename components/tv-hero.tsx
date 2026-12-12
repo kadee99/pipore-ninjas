@@ -10,7 +10,6 @@ type Props = { onExample: () => void; onCheck: () => void; busy: boolean };
 
 const SCREEN = { w: 3.1, h: 1.744 };
 const LOOP = 11; // seconds for one listing → scan → verdict cycle
-const PAGE_BG = "#e8ebe5";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
@@ -20,8 +19,20 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
   const section = useRef<HTMLElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
-  const fade = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const still = useRef<HTMLCanvasElement>(null);
+
+  // Without WebGL, the same screen art is drawn once as a still TV, on the verdict frame.
+  useEffect(() => {
+    if (!failed || !still.current) return;
+    const c = still.current;
+    c.width = 1280;
+    c.height = 720;
+    const family = getComputedStyle(section.current ?? c).getPropertyValue("--font-sans").trim() || "system-ui, sans-serif";
+    const paint = () => makeScreen(c.getContext("2d")!, c.width, c.height, family)(8.4, 1);
+    paint();
+    document.fonts?.ready.then(paint);
+  }, [failed]);
 
   useEffect(() => {
     let stop = () => {};
@@ -33,7 +44,7 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
         const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
         await document.fonts?.ready;
         if (cancelled || !host.current || !section.current) return;
-        stop = mount(THREE, RoundedBoxGeometry, RoomEnvironment, section.current, host.current, copy.current, fade.current);
+        stop = mount(THREE, RoundedBoxGeometry, RoomEnvironment, section.current, host.current, copy.current);
       } catch {
         if (!cancelled) setFailed(true);
       }
@@ -48,6 +59,11 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
     <section className="tv" ref={section} aria-labelledby="hero-title" data-failed={failed || undefined}>
       <div className="tv-sticky">
         <div className="tv-canvas" ref={host} aria-hidden="true" />
+        {failed && (
+          <div className="tv-still" aria-hidden="true">
+            <canvas ref={still} />
+          </div>
+        )}
         <div className="tv-standby" aria-hidden="true">
           <span />
         </div>
@@ -80,7 +96,6 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
           </p>
         </div>
         </div>
-        <div className="tv-fade" ref={fade} aria-hidden="true" />
       </div>
       <p className="sr-only">
         Illustration: a TV in a showroom shows the customer&apos;s listing for a TCL 55P6L at Rs 124,500. A scan reads the
@@ -101,7 +116,6 @@ function mount(
   sectionEl: HTMLElement,
   hostEl: HTMLDivElement,
   copyEl: HTMLDivElement | null,
-  fadeEl: HTMLDivElement | null,
 ) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = window.innerWidth < 720;
@@ -152,7 +166,8 @@ function mount(
 
   // Screen content is a live canvas.
   const canvas = document.createElement("canvas");
-  const cw = small ? 1024 : 1280;
+  // Sharper on big screens, where the dive fills the viewport with this texture.
+  const cw = small ? 1024 : window.innerWidth >= 1200 ? 1600 : 1280;
   canvas.width = cw;
   canvas.height = Math.round((cw * 9) / 16);
   const ctx = canvas.getContext("2d")!;
@@ -256,10 +271,13 @@ function mount(
   };
   window.addEventListener("pointermove", onPointer, { passive: true });
 
+  // 0 while the hero sits at rest, 1 when the pin releases and the sheet covers the TV.
+  const stickyEl = hostEl.parentElement as HTMLElement;
   const progress = () => {
     const r = sectionEl.getBoundingClientRect();
-    const total = r.height - window.innerHeight;
-    return total > 0 ? clamp(-r.top / total) : 0;
+    const pinTop = parseFloat(getComputedStyle(stickyEl).top) || 0;
+    const total = r.height - stickyEl.offsetHeight;
+    return total > 0 ? clamp((pinTop - r.top) / total) : 0;
   };
 
   let visible = true;
@@ -277,6 +295,7 @@ function mount(
 
   let raf = 0;
   let last = performance.now();
+  let held: string | null = null; // which still segment of the story is already on the texture
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (!visible || document.hidden) {
@@ -303,12 +322,21 @@ function mount(
     smooth.p += (progress() - smooth.p) * (reduce ? 1 : k(7));
     smooth.x += (pointer.x - smooth.x) * k(3);
     smooth.y += (pointer.y - smooth.y) * k(3);
-    const dive = ease(clamp(smooth.p / 0.85));
+    // The page sheet starts rising over the TV about a third of the way in, and covers it at p = 1.
+    // The dive finishes just before that, so every frame shows either the TV or the page.
+    const dive = ease(clamp(smooth.p / 0.92));
     const settle = 1 - dive;
 
-    // Screen content, then the screen fades to the page colour as we arrive.
-    const verdict = draw(t % LOOP, clamp((smooth.p - 0.62) / 0.26), on);
-    screenTex.needsUpdate = true;
+    // Screen content keeps playing during the dive; the page sheet covers it, never a blank fade.
+    // Repaint and re-upload the screen only while its picture is actually changing.
+    const lt = t % LOOP;
+    const still = on < 1 ? null : lt < 2.6 ? "listing" : lt >= 5.8 && lt < 6.4 ? "found" : lt >= 7.3 && lt < 10.2 ? "verdict" : null;
+    if (!still || still !== held) {
+      draw(lt, on);
+      screenTex.needsUpdate = true;
+    }
+    held = still;
+    const verdict = ease(span(lt, 6.4, 7.2)) * (1 - ease(span(lt, 10.2, 10.9)));
     glowMat.color.copy(amber).lerp(pink, verdict * 0.85);
     glowMat.opacity = 0.55 * on;
     (pool.material as import("three").MeshBasicMaterial).opacity = 0.32 * on;
@@ -331,13 +359,13 @@ function mount(
     camera.lookAt(offsetX * settle, offsetY * settle, 0);
 
     if (copyEl) {
-      const o = clamp(1 - smooth.p * 3.2);
+      const o = clamp(1 - smooth.p * 2.8);
       copyEl.style.opacity = String(o);
       copyEl.style.transform = `translateY(${(-smooth.p * 80).toFixed(1)}px)`;
       copyEl.style.visibility = o < 0.02 ? "hidden" : "visible";
     }
-    if (fadeEl) fadeEl.style.opacity = String(clamp((smooth.p - 0.86) / 0.12));
-
+    // Fully under the sheet: nothing to draw until the reader scrolls back up.
+    if (smooth.p > 0.998 && progress() >= 1 && sectionEl.dataset.ready) return;
     renderer.render(scene, camera);
     if (!sectionEl.dataset.ready) sectionEl.dataset.ready = "1";
   };
@@ -386,7 +414,7 @@ function makeScreen(ctx: CanvasRenderingContext2D, w: number, h: number, family:
     ctx.roundRect(X(x), X(y), X(rw), X(rh), X(r));
   }
 
-  return (t: number, toPage: number, on = 1) => {
+  return (t: number, on = 1) => {
     // Timeline: listing (0–2.6), scan (2.6–5.6), boxes hold, verdict (6.4–10.2), reset.
     const scan = span(t, 2.6, 5.6);
     const boxes = span(t, 3.4, 3.8) * (1 - span(t, 10.2, 10.8));
@@ -557,13 +585,6 @@ function makeScreen(ctx: CanvasRenderingContext2D, w: number, h: number, family:
       }
     }
 
-    // Arriving: the screen becomes the page.
-    if (toPage > 0) {
-      ctx.globalAlpha = ease(toPage);
-      ctx.fillStyle = PAGE_BG;
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalAlpha = 1;
-    }
     return verdict;
   };
 }

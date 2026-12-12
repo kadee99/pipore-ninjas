@@ -130,11 +130,17 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
             {(calls.length > 0 || result) && (
               <dl className="usage">
                 <div>
-                  <dt>Calls</dt>
+                  <dt>{recorded ? "Calls in the original run" : "Olostep calls"}</dt>
                   <dd>{result?.usage.calls ?? calls.length}</dd>
                 </div>
+                {result && (
+                  <div>
+                    <dt>{recorded ? "Original run time" : "Time"}</dt>
+                    <dd>{seconds(result.usage.elapsedMs)}</dd>
+                  </div>
+                )}
                 <div>
-                  <dt>{recorded ? "Billed in the original run" : "Credits billed"}</dt>
+                  <dt>{recorded ? "Billed then" : "Credits billed"}</dt>
                   <dd>
                     {result
                       ? result.usage.creditsReported ?? "Not reported"
@@ -144,13 +150,13 @@ export function Trace({ events, result, phase, mode, provenance, capturedAt, onE
                   </dd>
                 </div>
                 <div>
-                  <dt>Estimated</dt>
+                  <dt>{recorded ? "Estimated then" : "Estimated"}</dt>
                   <dd>{result?.usage.creditsEstimated ?? estimated}</dd>
                 </div>
-                {result && (
-                  <div>
-                    <dt>Time</dt>
-                    <dd>{seconds(result.usage.elapsedMs)}</dd>
+                {recorded && (
+                  <div className="usage-now">
+                    <dt>This replay</dt>
+                    <dd>0 credits</dd>
                   </div>
                 )}
               </dl>

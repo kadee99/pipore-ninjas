@@ -12,6 +12,8 @@ type Props = {
   /** Hosts of the two submitted links, used to match real read events to each panel. */
   hosts: [string | null, string | null];
   onEvidence: (ids: string[]) => void;
+  /** Opens every source fact in the evidence drawer. */
+  onAllEvidence: () => void;
 };
 
 type ToolEvent = Extract<EventSchema, { type: "tool" }>;
@@ -31,7 +33,7 @@ function readStatus(events: EventSchema[], host: string | null): ToolEvent | nul
 
 const SIDES = ["Our listing", "Customer's link"] as const;
 
-export function Verdict({ result, phase, events, hosts, onEvidence }: Props) {
+export function Verdict({ result, phase, events, hosts, onEvidence, onAllEvidence }: Props) {
   const offers = [result?.offers[0], result?.offers[1]];
   const diff = result?.modelDiff;
   const codes = [diff?.store ?? offers[0]?.modelNormalized.value ?? null, diff?.competitor ?? offers[1]?.modelNormalized.value ?? null];
@@ -82,6 +84,7 @@ export function Verdict({ result, phase, events, hosts, onEvidence }: Props) {
       </div>
 
       {result && <Explanation result={result} />}
+      {result && <NextSteps result={result} onAllEvidence={onAllEvidence} />}
 
       {result && (
         <div className="details">
@@ -174,6 +177,17 @@ function Explanation({ result }: { result: CaseResult }) {
             </>
           )}
         </p>
+        {result.crossModelGapPkr !== null && (
+          <p className="void">
+            <s className="void-amount">
+              <span className="sr-only">Not a discount: </span>
+              {pkr(result.crossModelGapPkr)}
+            </s>
+            <span className="void-why">
+              Matching it would sell our <b>{d.store}</b> at the price of a <b>{d.competitor}</b>.
+            </span>
+          </p>
+        )}
       </div>
     );
   }
@@ -189,5 +203,34 @@ function Explanation({ result }: { result: CaseResult }) {
       <p className="explain-head">Model not confirmed.</p>
       <p className="explain-body">Ask the customer for the full model code or a direct product link, then check again.</p>
     </div>
+  );
+}
+
+/** Where to go next: the options, the proof and the words, one step from the verdict. */
+function NextSteps({ result, onAllEvidence }: { result: CaseResult; onAllEvidence: () => void }) {
+  const go = (id: string) => {
+    const el = document.getElementById(id);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    el?.focus({ preventScroll: true });
+  };
+  const n = result.paths.length;
+  const facts = result.evidence.length;
+  return (
+    <nav className="next" aria-label="Next steps">
+      {n > 0 && (
+        <button type="button" className="next-step next-main" onClick={() => go("paths-title")}>
+          {n === 1 ? "See the way to keep the sale" : `See ${n} ways to keep the sale`}
+        </button>
+      )}
+      {facts > 0 && (
+        <button type="button" className="next-step" onClick={onAllEvidence}>
+          {facts === 1 ? "Open 1 source fact" : `Open ${facts} source facts`}
+        </button>
+      )}
+      <button type="button" className="next-step" onClick={() => go("reply-title")}>
+        Reply to the customer
+      </button>
+    </nav>
   );
 }

@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { productUrl, retailers, type CaseInput } from "@/shared/contract";
 import type { Estimate, Replay } from "./api";
+import { liveOffText } from "./format";
 import type { Mode } from "./desk";
 
 type Props = {
@@ -77,10 +78,11 @@ function ExampleForm({
           ? "A recorded live run, replayed with its original sources. No new Olostep calls."
           : "Saved observations of four public listings. No Olostep calls, no credits."}
       </p>
-      {estimate && !estimate.liveEnabled && (
-        <p className="hint quiet">Live checks are off on this server. They run on the team&apos;s machine with Olostep enabled.</p>
+      {liveOffText(estimate) && (
+        <p className="hint quiet" data-reason={estimate?.code ?? "unknown"}>
+          {liveOffText(estimate)}
+        </p>
       )}
-      {estimate === null && <p className="hint quiet">Live availability could not be confirmed, so only the example is offered.</p>}
     </div>
   );
 }

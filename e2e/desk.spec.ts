@@ -306,27 +306,144 @@ test("showroom TV hero: headline, honest description, and its button runs the ex
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
-test("scrolling dives into the screen and lands on the check tool", async ({ page }) => {
+/** Share of the viewport painted in the plain page colour (#e8ebe5): near 1 means a blank frame. */
+async function pageColourShare(page: Page) {
+  const shot = (await page.screenshot({ type: "jpeg", quality: 60 })).toString("base64");
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = "data:image/jpeg;base64," + b64;
+    await img.decode();
+    const c = new OffscreenCanvas(Math.max(1, img.width >> 2), Math.max(1, img.height >> 2));
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4)
+      if (Math.abs(d[i] - 0xe8) < 7 && Math.abs(d[i + 1] - 0xeb) < 7 && Math.abs(d[i + 2] - 0xe5) < 7) n++;
+    return n / (d.length / 4);
+  }, shot);
+}
+
+for (const vp of [
+  { name: "desktop", width: 1440, height: 900 },
+  { name: "phone", width: 390, height: 844 },
+]) {
+  test(`scrolling through the TV never shows a blank screen (${vp.name})`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize(vp);
+    await page.goto("/");
+    await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
+    const total = await page.evaluate(() => {
+      const tv = document.querySelector<HTMLElement>(".tv")!;
+      return tv.offsetHeight - tv.querySelector<HTMLElement>(".tv-sticky")!.offsetHeight;
+    });
+    await page.mouse.move(vp.width / 2, vp.height / 2);
+    // Ordinary wheel steps from the hero to just past the pin release.
+    const steps = 9;
+    for (let i = 1; i <= steps; i++) {
+      await page.mouse.wheel(0, Math.round((total * 1.15) / steps));
+      await page.waitForTimeout(450);
+      expect(await pageColourShare(page), `blank frame at step ${i}`).toBeLessThan(0.85);
+    }
+    // Where the pin releases, the question and its primary action are on screen together.
+    await page.evaluate((y) => scrollTo(0, y), total);
+    await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: /^Run the example: / })).toBeInViewport();
+  });
+}
+
+test("a fast fling lands on content, not an empty frame", async ({ page }) => {
   await page.goto("/");
-  const total = await page.evaluate(() => document.querySelector<HTMLElement>(".tv")!.offsetHeight - innerHeight);
-  await page.evaluate((y) => scrollTo(0, y), Math.round(total * 0.6));
-  await expect.poll(async () => Number(await page.locator(".tv-overlay").evaluate((el) => getComputedStyle(el).opacity)), { timeout: 15000 }).toBeLessThan(0.1);
-  await page.evaluate((y) => scrollTo(0, y), total);
-  await expect.poll(async () => Number(await page.locator(".tv-fade").evaluate((el) => getComputedStyle(el).opacity)), { timeout: 15000 }).toBeGreaterThan(0.85);
-  await page.evaluate((y) => scrollTo(0, y + Math.round(innerHeight * 0.6)), total);
-  await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
+  await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
+  await page.mouse.move(700, 450);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(900);
+  expect(await pageColourShare(page)).toBeLessThan(0.85);
+  // The page sheet covers the TV exactly when the pin releases: no gap above it.
+  const gap = await page.evaluate(() => {
+    const tv = document.querySelector<HTMLElement>(".tv")!;
+    const pin = tv.querySelector<HTMLElement>(".tv-sticky")!;
+    scrollTo(0, tv.offsetHeight - pin.offsetHeight);
+    const sheet = document.querySelector(".sheet")!.getBoundingClientRect();
+    return { top: sheet.top - pin.getBoundingClientRect().top, below: pin.getBoundingClientRect().bottom - sheet.bottom };
+  });
+  expect(Math.abs(gap.top)).toBeLessThanOrEqual(2);
+  expect(gap.below).toBeLessThanOrEqual(1);
+});
+
+test("keyboard: Check a claim moves focus to the form with the question in view", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Check a claim" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport({ timeout: 5000 });
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".check"))).toBe(true);
+});
+
+test("reduced motion: still hero, page in normal flow, nothing pinned", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const layout = await page.evaluate(() => ({
+    pin: getComputedStyle(document.querySelector(".tv-sticky")!).position,
+    overlap: getComputedStyle(document.querySelector(".sheet")!).marginTop,
+  }));
+  expect(layout).toEqual({ pin: "relative", overlap: "0px" });
+  await page.getByRole("heading", { name: "What did the customer show you?" }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: /^Run the example: / })).toBeVisible();
+});
+
+test("without WebGL the hero shows a still TV and the page stays usable", async ({ page }) => {
+  await page.addInitScript(() => {
+    type Get = (this: HTMLCanvasElement, type: string, ...rest: unknown[]) => unknown;
+    const get = HTMLCanvasElement.prototype.getContext as unknown as Get;
+    const stub: Get = function (type, ...rest) {
+      return /webgl/.test(type) ? null : get.call(this, type, ...rest);
+    };
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { value: stub });
+  });
+  await page.goto("/");
+  await expect(page.locator(".tv")).toHaveAttribute("data-failed", "true");
+  await expect(page.locator(".tv-still canvas")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run the example", exact: true })).toBeInViewport();
+  await page.getByRole("button", { name: "Run the example", exact: true }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+});
+
+test("phone: the trace bar steps aside on the hero and returns with the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const bar = page.getByRole("button", { name: /Agent trace/ });
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole("button", { name: "Run the example", exact: true })).toBeInViewport();
+  await page.getByRole("heading", { name: "What did the customer show you?" }).scrollIntoViewIfNeeded();
+  await expect(bar).toBeVisible();
+});
+
+test("the verdict voids the cross-model gap and links to options, sources and reply", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Run the example: / }).click();
+  await expect(page.locator(".void-amount")).toContainText("Rs 37,000");
+  await expect(page.locator(".void")).toContainText("Matching it would sell our 55P7L at the price of a 55P6L.");
+  const next = page.getByRole("navigation", { name: "Next steps" });
+  await next.getByRole("button", { name: "See 2 ways to keep the sale" }).click();
+  await expect(page.getByRole("heading", { name: "Two honest ways to keep the sale" })).toBeInViewport({ timeout: 5000 });
+  await page.locator(".next").scrollIntoViewIfNeeded();
+  await next.getByRole("button", { name: /^Open \d+ source facts$/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await next.getByRole("button", { name: "Reply to the customer" }).click();
+  await expect(page.getByRole("heading", { name: "What to say to the customer" })).toBeInViewport({ timeout: 5000 });
 });
 
 test("the TV switches on from standby and sections scan in when reached", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 15000 });
-  const ask = page.getByRole("heading", { name: "What did the customer show you?" });
-  await ask.scrollIntoViewIfNeeded();
-  await expect(ask).toHaveClass(/\bin\b/);
+  const line = page.locator(".foot-line");
+  await line.scrollIntoViewIfNeeded();
+  await expect(line).toHaveClass(/\bin\b/);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  // With reduced motion nothing is clipped: the heading is shown without the scan.
-  const clip = await page.getByRole("heading", { name: "What did the customer show you?" }).evaluate((el) => getComputedStyle(el).clipPath);
+  // With reduced motion nothing is clipped: the line is shown without the scan.
+  const clip = await page.locator(".foot-line").evaluate((el) => getComputedStyle(el).clipPath);
   expect(clip).toBe("none");
 });
 
@@ -371,6 +488,55 @@ test("a refused live check explains the credit limit and says nothing was charge
   await page.getByRole("button", { name: "Check this claim" }).click();
   const notice = page.locator(".notice[role=alert]");
   await expect(notice).toContainText("Live check refused. No Olostep credits were used.");
-  await expect(notice).toContainText("MATCHKARO_CREDIT_LIMIT");
   await expect(notice).not.toContainText("Fetch a local estimate");
+  // Never coaches anyone to lift a spending limit.
+  await expect(notice).not.toContainText(/raise|MATCHKARO_CREDIT_LIMIT|restart/i);
+});
+
+test("an exhausted local budget gives its own reason, on the form and after a recheck", async ({ page }) => {
+  let estimate: object = { liveEnabled: true, maxCredits: 112, remainingEstimated: 150 };
+  await page.route("**/api/estimate*", (r) => r.fulfill({ json: estimate }));
+  await page.goto("/");
+  const result = await liveResult(page);
+  await page.route("**/api/cases", (r) => r.fulfill({ contentType: "text/event-stream", body: sse(liveEvents(result)) }));
+  await page.route("**/api/cases/*/recheck", (r) =>
+    r.fulfill({ status: 403, json: { code: "quota_exhausted", message: "This server has insufficient local budget for another check. No new Olostep calls were made.", retryable: false } }),
+  );
+  await page.getByRole("radio", { name: "Live check" }).click();
+  await page.getByRole("textbox", { name: "Our listing (Lahore Centre)" }).fill(STORE);
+  await page.getByRole("textbox", { name: "Customer's link" }).fill(COMP);
+  await page.getByRole("button", { name: "Check this claim" }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  estimate = { liveEnabled: false, maxCredits: 112, remainingEstimated: 38, code: "quota_exhausted", reason: "insufficient local budget" };
+  await page.getByRole("button", { name: "Recheck all sources" }).click();
+  await page.getByRole("button", { name: "Recheck now" }).click();
+  await expect(page.locator(".action-error")).toContainText("insufficient local budget");
+  // The refreshed estimate turns recheck off with the specific reason.
+  await expect(page.getByRole("button", { name: "Recheck all sources" })).toBeDisabled();
+  await expect(page.locator(".recheck .hint")).toContainText("local budget can't cover another check of up to 112 credits");
+  await page.reload();
+  await expect(page.locator(".hint.quiet[data-reason=quota_exhausted]")).toContainText("Live checks are paused");
+});
+
+test("a recorded replay is labelled as history and costs nothing now", async ({ page }) => {
+  await page.goto("/");
+  const result = await liveResult(page);
+  result.mode = "replay";
+  result.provenance = "recorded";
+  result.usage = { creditsEstimated: 112, creditsReported: 102, calls: 10, elapsedMs: 41000 };
+  const captured = "2026-12-12T13:55:00.000Z";
+  await page.route("**/api/replays", (r) =>
+    r.fulfill({ json: [{ id: "tcl-55-recorded", title: "TCL 55P7L vs 55P6L (recorded)", capturedAt: captured, provenance: "recorded" }] }),
+  );
+  const events = liveEvents(result).map((e) => ({ ...e, mode: "replay", provenance: "recorded" }));
+  await page.route("**/api/cases", (r) => r.fulfill({ status: 200, headers: { "Content-Type": "text/event-stream" }, body: sse(events) }));
+  await page.reload();
+  await page.getByRole("button", { name: "Run the example: TCL 55P7L vs 55P6L (recorded)" }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 18:55 PKT, replayed.");
+  const usage = page.locator(".trace .usage");
+  await expect(usage).toContainText("Billed then");
+  await expect(usage).toContainText("102");
+  await expect(usage).toContainText("Estimated then");
+  await expect(usage.locator(".usage-now")).toContainText("This replay0 credits");
 });

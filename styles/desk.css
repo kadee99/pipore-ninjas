@@ -18,7 +18,8 @@
   --miss: #ff3d6e;
   --miss-ink: #b0123f;
   --ok: #15905d;
-  --unk: #6f797d;
+  --ok-ink: #0b7246; /* green for text on the pale surfaces */
+  --unk: #5b6569;
   --radius-l: 28px;
   --radius-m: 16px;
   --radius-s: 10px;
@@ -217,16 +218,21 @@ html {
 /* ---------- Landing: the showroom TV ---------- */
 
 .tv {
+  /* One screen pinned under the mode banner, plus the scroll that drives the dive. The sheet
+     below overlaps the pinned screen, so the page is already rising while the camera moves in.
+     svh keeps the height steady while a phone's address bar slides away. */
+  --dive: 160svh;
+  --hero-h: calc(100svh - var(--banner-h, 40px));
   position: relative;
-  height: 280vh;
+  height: calc(var(--hero-h) + var(--dive));
   background:
     radial-gradient(90% 70% at 68% 38%, #1a2822 0%, #0c1411 52%, #070c0a 100%);
   color: var(--glass-ink);
 }
 .tv-sticky {
   position: sticky;
-  top: 0;
-  height: 100dvh;
+  top: var(--banner-h, 40px);
+  height: var(--hero-h);
   overflow: hidden;
 }
 .tv-canvas,
@@ -257,6 +263,64 @@ html {
 .tv[data-ready] .tv-standby,
 .tv[data-failed] .tv-standby {
   opacity: 0;
+}
+/* Still TV when WebGL is unavailable: same screen art, no dive. */
+.tv-still {
+  position: absolute;
+  right: max(4vw, calc((100vw - 1400px) / 2 + 48px));
+  top: 50%;
+  width: min(50vw, 760px);
+  transform: translateY(-58%) perspective(1600px) rotateY(-9deg);
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #23292c, #0a0c0d 60%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 40px 90px -30px rgba(0, 0, 0, 0.9),
+    0 0 120px -10px rgba(255, 61, 110, 0.28);
+}
+.tv-still canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+}
+.tv-still::after {
+  /* the stand */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 34%;
+  height: 46px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(#15191b, #15191b) center top / 5% 38px no-repeat,
+    linear-gradient(#1b2022, #0d1011) center bottom / 100% 8px no-repeat;
+  border-radius: 0 0 6px 6px;
+}
+.tv[data-failed] {
+  height: var(--hero-h);
+}
+.tv[data-failed] .tv-sticky {
+  position: relative;
+  top: 0;
+}
+.tv[data-failed] ~ .sheet {
+  margin-top: 0;
+  box-shadow: none;
+}
+.tv[data-failed] .tv-scroll {
+  display: none;
+}
+@media (max-width: 720px) {
+  .tv-still {
+    left: 18px;
+    right: 18px;
+    top: 13%;
+    width: auto;
+    transform: none;
+  }
 }
 .tv-overlay {
   position: absolute;
@@ -333,6 +397,7 @@ html {
 }
 .tv .primary-light:hover:not(:disabled) {
   background: #ffc552;
+  box-shadow: 0 14px 36px -12px rgba(255, 176, 32, 0.85);
 }
 .hero-actions .secondary {
   min-height: 52px;
@@ -370,22 +435,36 @@ html {
   60% { transform: scaleY(1); }
   100% { transform: scaleY(1); opacity: 0; }
 }
-.tv-fade {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
+/* The page sheet. It overlaps the pinned TV by one viewport and covers it exactly when the pin
+   releases, so there is never a frame of empty page colour. */
+.sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * (100svh - var(--banner-h, 40px)));
+  /* At least one pinned screen tall, so the TV never shows through below short content. */
+  min-height: calc(100svh - var(--banner-h, 40px));
   background: var(--bg);
-  opacity: 0;
+  box-shadow: 0 -40px 80px -30px rgba(0, 0, 0, 0.65);
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--led) 18%, var(--led) 82%, transparent);
+  box-shadow: 0 0 18px 2px rgba(255, 176, 32, 0.55), 0 -24px 60px rgba(255, 176, 32, 0.22);
   pointer-events: none;
 }
 @media (max-width: 720px) {
   .tv {
-    height: 240vh;
+    --dive: 135svh;
   }
   .tv-copy {
     left: 18px;
     right: 18px;
-    bottom: 92px; /* clear the agent trace bar */
+    bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
     gap: 16px;
   }
   .tv-scroll {
@@ -396,8 +475,20 @@ html {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* No dive: a still hero, then the page in normal flow. */
   .tv {
-    height: 100dvh;
+    height: var(--hero-h);
+  }
+  .tv-sticky {
+    position: relative;
+    top: 0;
+  }
+  .sheet {
+    margin-top: 0;
+    box-shadow: none;
+  }
+  .tv-scroll {
+    display: none;
   }
 }
 
@@ -494,6 +585,15 @@ html {
 .secondary:hover:not(:disabled) {
   background: rgba(28, 33, 36, 0.06);
 }
+.secondary,
+.ghost {
+  transition: background 0.18s var(--ease), transform 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.secondary:active:not(:disabled),
+.ghost:active:not(:disabled),
+.source:active {
+  transform: translateY(1px);
+}
 .ghost {
   border: 0;
   background: transparent;
@@ -565,7 +665,7 @@ html {
   outline: none;
 }
 .url-box input::placeholder {
-  color: #8b9497;
+  color: #687174;
 }
 .host {
   animation: pop 0.28s var(--ease) both;
@@ -930,6 +1030,73 @@ html[data-reveal="on"] [data-reveal].in::before {
   color: var(--ink);
   font-weight: 650;
 }
+/* The cross-model gap, voided: a number that must never become a discount. */
+.void {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.void-amount {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--miss);
+  text-decoration-thickness: 0.09em;
+}
+.void-why {
+  font-size: 16px;
+  color: var(--ink-2);
+  max-width: 34ch;
+}
+.void-why b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Next steps under the verdict */
+.next {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.next-step {
+  cursor: pointer;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.next-step:hover {
+  border-color: var(--ink);
+}
+.next-step:active {
+  transform: translateY(1px);
+}
+.next-main {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.next-main:hover {
+  background: #2c3438;
+}
+.section-head h2:focus {
+  outline: none;
+}
+.section-head h2:focus-visible {
+  outline: 3px solid var(--ink);
+}
+
 .chip {
   display: inline-grid;
   place-items: center;
@@ -1201,7 +1368,7 @@ html[data-reveal="on"] [data-reveal].in::before {
   color: var(--ink-2);
 }
 .check-item[data-status="pass"] .check-status {
-  color: var(--ok);
+  color: var(--ok-ink);
 }
 .check-item[data-status="fail"] .check-status {
   color: var(--miss-ink);
@@ -1488,6 +1655,22 @@ html[data-reveal="on"] [data-reveal].in::before {
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
+.usage-now {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(52, 196, 135, 0.1);
+}
+.usage-now dt {
+  color: var(--glass-ink);
+}
+.usage-now dd {
+  font-size: 16px;
+  color: #34c487;
+}
 .plan {
   display: grid;
   gap: 14px;
@@ -1562,6 +1745,14 @@ html[data-reveal="on"] [data-reveal].in::before {
   }
   .trace:not([data-open]) .trace-body {
     display: none;
+  }
+  .trace {
+    transition: transform 0.45s var(--ease), visibility 0s;
+  }
+  .shell[data-hero] .trace:not([data-open]) {
+    transform: translateY(calc(100% + 24px));
+    visibility: hidden;
+    transition: transform 0.45s var(--ease), visibility 0s 0.45s;
   }
   .trace-body {
     padding-top: 0;
@@ -1641,7 +1832,8 @@ html[data-reveal="on"] [data-reveal].in::before {
 /* ---------- Footer: the end frame ---------- */
 
 .foot {
-  margin-top: 40px;
+  position: relative;
+  z-index: 2;
   background: var(--glass);
   color: var(--glass-ink);
 }

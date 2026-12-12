@@ -10,6 +10,8 @@ type Props = {
   busyAction: string | null;
   actionError: string | null;
   maxCredits: number | null;
+  /** Set when the server's estimate says live checks are unavailable right now. */
+  liveOff?: string | null;
   /** True when the check did not finish: evidence stays visible, actions are off. */
   readOnly?: boolean;
   onHold: (pathId: string) => void;
@@ -17,12 +19,12 @@ type Props = {
   onEvidence: (ids: string[]) => void;
 };
 
-export function Paths({ result, busyAction, actionError, maxCredits, readOnly = false, onHold, onRecheck, onEvidence }: Props) {
+export function Paths({ result, busyAction, actionError, maxCredits, liveOff = null, readOnly = false, onHold, onRecheck, onEvidence }: Props) {
   const live = result.mode === "live";
   return (
     <section className="paths" aria-labelledby="paths-title">
       <div className="section-head" data-reveal="">
-        <h2 id="paths-title">{result.paths.length > 1 ? "Two honest ways to keep the sale" : "How to keep the sale"}</h2>
+        <h2 id="paths-title" tabIndex={-1}>{result.paths.length > 1 ? "Two honest ways to keep the sale" : "How to keep the sale"}</h2>
         <p>
           Each option compares the same TV at two sellers. No discount is approved here. A manager decides once the open
           checks are verified.
@@ -45,7 +47,7 @@ export function Paths({ result, busyAction, actionError, maxCredits, readOnly = 
         <CopySummary result={result} />
       </div>
 
-      <Recheck live={live && !readOnly} busy={busyAction === "recheck"} disabled={!!busyAction} maxCredits={maxCredits} onRecheck={onRecheck} />
+      <Recheck live={live && !readOnly} liveOff={liveOff} busy={busyAction === "recheck"} disabled={!!busyAction} maxCredits={maxCredits} onRecheck={onRecheck} />
     </section>
   );
 }
@@ -172,25 +174,27 @@ function Check({ check, onEvidence }: { check: PolicyCheck; onEvidence: (ids: st
 
 function Recheck({
   live,
+  liveOff,
   busy,
   disabled,
   maxCredits,
   onRecheck,
 }: {
   live: boolean;
+  liveOff: string | null;
   busy: boolean;
   disabled: boolean;
   maxCredits: number | null;
   onRecheck: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
-  if (!live)
+  if (!live || liveOff)
     return (
       <div className="recheck">
         <button type="button" className="secondary" disabled>
           Recheck all sources
         </button>
-        <p className="hint">Rechecks read every page again with Olostep, so they only run on live checks.</p>
+        <p className="hint">{live && liveOff ? liveOff : "Rechecks read every page again with Olostep, so they only run on live checks."}</p>
       </div>
     );
   return (

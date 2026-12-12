@@ -11,7 +11,15 @@ import {
 } from "@/shared/contract";
 import { createSseParser } from "./stream";
 
-export type Estimate = { liveEnabled: boolean; maxCredits: number; reason?: string };
+export type Estimate = {
+  liveEnabled: boolean;
+  maxCredits: number;
+  /** Why live is off: configuration/session, or not enough local budget for another check. */
+  code?: "live_disabled" | "quota_exhausted";
+  reason?: string;
+  /** Local headroom on this server process, never the Olostep account balance. */
+  remainingEstimated?: number;
+};
 export type Replay = {
   id: string;
   title: string;

@@ -5,16 +5,15 @@ import type { Phase } from "./desk";
 // Our own headline for codes whose server message is written for developers.
 const headlines: Partial<Record<SafeError["code"], string>> = {
   live_disabled: "Live check refused. No Olostep credits were used.",
-  quota_exhausted: "Credit limit reached for this session. No Olostep credits were used.",
+  quota_exhausted: "Not enough local budget for another live check. No Olostep calls were made.",
 };
 
 const hints: Partial<Record<SafeError["code"], string>> = {
-  live_disabled:
-    "Either live checks are off on this server, or this session's credit limit (MATCHKARO_CREDIT_LIMIT) is used up. Restart the server or raise the limit, then try again. The example still works.",
+  live_disabled: "Live checks are off on this server or for this session, so nothing was sent to Olostep. The example still works.",
   unsupported_domain: "Ask the customer for a product link from a supported retailer.",
   invalid_url: "Check that both links open a single product page.",
   blocked_source: "One of the pages could not be read. Open the links yourself, or ask for a different listing.",
-  quota_exhausted: "Restart the server or raise MATCHKARO_CREDIT_LIMIT, then try again. The example still works.",
+  quota_exhausted: "This server stops live checks before they can go over its local budget. The example still works. Paid checks are decided by the team lead.",
   rate_limited: "Too many checks at once. Wait a minute before starting another.",
   timeout: "The sources were slow to respond. Verified facts so far are kept below.",
   duplicate_request: "This check is already running. Its result will appear here.",

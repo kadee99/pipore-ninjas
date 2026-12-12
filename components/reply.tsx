@@ -51,7 +51,7 @@ export function Reply({ result }: { result: CaseResult }) {
   return (
     <section className="reply" aria-labelledby="reply-title">
       <div className="section-head" data-reveal="">
-        <h2 id="reply-title">What to say to the customer</h2>
+        <h2 id="reply-title" tabIndex={-1}>What to say to the customer</h2>
         <p>Edit freely, then copy. MatchKaro never sends messages, and drafts never include prices before a manager decides.</p>
       </div>
       <div className="tabs" role="tablist" aria-label="Reply language">
