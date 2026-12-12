@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Check for an existing private capture first. Follow the [credit runbook](docs/credit-runbook.md) for the reference, one unseen pair and a sanitized replay PR. |
-| Karem + Codex | Review evidence and test the free example on the recording laptop. Reserve the optional live mismatch for filming. |
+| Karem + Codex | Karem runs the 55P7L same-model control once. Review evidence before filming. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -172,3 +172,7 @@ Decision readability: the Rs 37,000 cross-model gap is shown voided with the rea
 Reviewed #7 at 078eafb against 15a26cc. Clean npm install, Node 24 typecheck, 20 unit tests, production build and all 35 Chromium tests passed. Covered desktop and mobile TV scrolling, fast fling, keyboard, reduced motion, WebGL fallback, verdict navigation, budget refusal and recorded usage. Local readiness with live disabled behaved as expected. Provider calls and credits in this review were zero. Simulated data stayed private. Real laptop frame rate, provider authentication on Karem's machine and dashboard billing remain unverified.
 
 Follow [the runbook](docs/credit-runbook.md) and report redacted outcomes on #1. Keep raw captures private. Verify the real recording before filming.
+
+### 12 Dec · Live validation assignments after laptop check
+
+Karem reports the integrated build works locally and approved live checks. Karem owns the 55P7L same-model control via `node scripts/capture.mjs --live --control` (about 21 estimated if both models resolve, reservation 112). Ahmad owns the 55P7L vs 55P6L mismatch recording via `node scripts/capture.mjs --live` only if a complete private capture is missing. Reuse existing evidence, avoid duplicate checks and follow [the runbook](docs/credit-runbook.md). Record account deltas separately from estimates. No new calls made by Codex. Both results pending operator confirmation.
