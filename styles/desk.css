@@ -137,15 +137,32 @@ html {
   margin: 0 auto;
   padding: 22px clamp(18px, 4vw, 48px) 0;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 760;
   font-size: 22px;
   letter-spacing: -0.035em;
   text-decoration: none;
+}
+.mark {
+  width: 22px;
+  height: 28px;
+  flex: none;
+}
+.mark rect {
+  fill: var(--glass);
+}
+.mark polygon {
+  fill: var(--led);
+}
+.mark .mark-diff {
+  fill: var(--miss);
 }
 .top-note {
   font-size: 14px;
@@ -166,7 +183,7 @@ html {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(48px, 7vw, 88px);
-  padding: clamp(36px, 6vw, 72px) 0 96px;
+  padding: clamp(28px, 4.5vw, 56px) 0 96px;
 }
 @media (min-width: 1100px) {
   .layout {
@@ -177,15 +194,15 @@ html {
 /* ---------- Intro ---------- */
 
 .intro h1 {
-  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
   line-height: 0.98;
   font-weight: 700;
   letter-spacing: -0.04em;
-  max-width: 12ch;
+  max-width: 15ch;
   text-wrap: balance;
 }
 .lede {
-  margin-top: 20px;
+  margin-top: 18px;
   max-width: 36em;
   font-size: 19px;
   line-height: 1.5;
@@ -193,7 +210,7 @@ html {
   text-wrap: pretty;
 }
 .check {
-  margin-top: 32px;
+  margin-top: 26px;
   max-width: 660px;
   display: grid;
   gap: 18px;
@@ -512,6 +529,17 @@ html {
   animation: fade-in 0.6s var(--ease) both;
   animation-delay: 900ms;
 }
+/* Power-on self-test when the page loads: every segment lights once, then dims, like a real panel. */
+.seg[data-state="idle"] .seg-cell .seg-off {
+  animation: self-test 1.5s var(--ease) both;
+  animation-delay: calc(250ms + var(--i) * 70ms);
+}
+@keyframes self-test {
+  0% { fill: rgba(255, 176, 32, 0.075); }
+  22% { fill: rgba(255, 176, 32, 0.95); }
+  48% { fill: rgba(255, 176, 32, 0.95); }
+  100% { fill: rgba(255, 176, 32, 0.075); }
+}
 .seg[data-state="waiting"] .seg-cell [data-seg="g"] {
   animation: scan 1.4s ease-in-out infinite;
   animation-delay: calc(var(--i) * 140ms);
@@ -577,6 +605,17 @@ html {
 }
 .chip-miss {
   color: var(--miss);
+}
+.chip-lg {
+  font-style: normal;
+  font-size: 0.82em;
+  height: 1.45em;
+  padding: 0 0.45em;
+  border-radius: 9px;
+  letter-spacing: 0.02em;
+  vertical-align: 0.08em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-shadow: 0 0 10px rgba(255, 176, 32, 0.55);
 }
 
 /* Facts under each display */
@@ -1117,7 +1156,7 @@ html {
     position: sticky;
     top: 62px;
     align-self: start;
-    margin-top: clamp(36px, 6vw, 72px);
+    margin-top: clamp(28px, 4.5vw, 56px);
     max-height: calc(100dvh - 86px);
     overflow: auto;
   }
@@ -1222,22 +1261,46 @@ html {
   from { transform: translateX(32px); opacity: 0; }
 }
 
-/* ---------- Footer ---------- */
+/* ---------- Footer: the end frame ---------- */
 
 .foot {
+  margin-top: 40px;
+  background: var(--glass);
+  color: var(--glass-ink);
+}
+.foot-inner {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 28px clamp(18px, 4vw, 48px) 40px;
-  border-top: 1px solid var(--line);
+  padding: clamp(48px, 8vw, 96px) clamp(18px, 4vw, 48px) clamp(36px, 5vw, 56px);
+  display: grid;
+  gap: 36px;
+}
+.foot-line {
+  font-size: clamp(2.2rem, 6vw, 5.2rem);
+  line-height: 0.98;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.foot-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px 24px;
-  font-size: 14px;
-  color: var(--ink-2);
+  gap: 16px 32px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(223, 231, 226, 0.14);
+  font-size: 14.5px;
+  color: var(--glass-ink-2);
 }
-.foot p {
-  max-width: 70ch;
+.foot-meta p:first-child {
+  max-width: 64ch;
+}
+.foot a {
+  color: var(--glass-ink);
+}
+.foot :focus-visible {
+  outline-color: var(--led);
 }
 
 @media (max-width: 520px) {

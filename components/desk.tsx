@@ -179,7 +179,8 @@ export function Desk() {
       <ModeBanner mode={shownMode} provenance={provenance} capturedAt={result?.finishedAt ?? null} />
       <header className="top">
         <a className="wordmark" href="/" aria-label="MatchKaro home">
-          Match<span>Karo</span>
+          <Mark />
+          MatchKaro
         </a>
         <p className="top-note">Price-match checks for the showroom floor</p>
       </header>
@@ -227,16 +228,42 @@ export function Desk() {
       </div>
 
       <footer className="foot">
-        <p>
-          Built by Pipore Ninjas for Olostep Agents at Work, Lahore. Product pages are read with{" "}
-          <a href="https://www.olostep.com" target="_blank" rel="noopener noreferrer">Olostep</a>. An independent proposal
-          built around Lahore Centre&apos;s public price-match policy, not affiliated with the store.
-        </p>
-        <a href="https://github.com/kadee99/pipore-ninjas" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        <div className="foot-inner">
+          <p className="foot-line">
+            Check the digit before you match the price.
+          </p>
+          <div className="foot-meta">
+            <p>
+              Built by Pipore Ninjas for Olostep Agents at Work, Lahore. Product pages are read with{" "}
+              <a href="https://www.olostep.com" target="_blank" rel="noopener noreferrer">Olostep</a>. An independent
+              proposal built around Lahore Centre&apos;s public price-match policy, not affiliated with the store.
+            </p>
+            <p>
+              <a href="https://github.com/kadee99/pipore-ninjas" target="_blank" rel="noopener noreferrer">
+                github.com/kadee99/pipore-ninjas
+              </a>
+            </p>
+          </div>
+        </div>
       </footer>
 
       <EvidenceDrawer result={result} open={drawer} onClose={() => setDrawer(null)} onShowAll={() => setDrawer("all")} />
     </div>
+  );
+}
+
+/** Brand mark: a single seven-segment cell showing a 7 with its middle bar marked, the digit that started this. */
+function Mark() {
+  return (
+    <svg className="mark" viewBox="0 0 28 36" aria-hidden="true">
+      <rect width="28" height="36" rx="7" />
+      <g transform="translate(9 6) skewX(-7)">
+        <polygon points="1,1 3,-1 9,-1 11,1 9,3 3,3" />
+        <polygon points="12,2 14,4 14,10 12,12 10,10 10,4" />
+        <polygon points="12,14 14,16 14,22 12,24 10,22 10,16" />
+        <polygon className="mark-diff" points="1,13 3,11 9,11 11,13 9,15 3,15" />
+      </g>
+    </svg>
   );
 }
 

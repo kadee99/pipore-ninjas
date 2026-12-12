@@ -63,7 +63,16 @@ function PathView({
   const open = path.policyChecks.filter((c) => c.status === "unknown").length;
   const failed = path.policyChecks.filter((c) => c.status === "fail");
 
-  const title = path.kind === "keep_model" ? `Keep the ${model}` : `Switch to our ${model}`;
+  const title =
+    path.kind === "keep_model" ? (
+      <>
+        Keep the <span className="chip chip-lg">{model}</span>
+      </>
+    ) : (
+      <>
+        Switch to our <span className="chip chip-lg">{model}</span>
+      </>
+    );
   const sub =
     path.kind === "keep_model"
       ? comp
