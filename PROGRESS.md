@@ -180,3 +180,7 @@ Karem reports the integrated build works locally and approved live checks. Karem
 ### 12 Dec · 20:42:47 PKT · Karem live control passed
 
 Karem's local CLI saved a private capture for the Lahore Centre and ShandaarBuy TCL 55P7L pair. The terminal reported identity `same`, two structured scrapes and one scrape in 8.153 seconds. Estimated and provider-reported usage both came to 21 credits. The 112-credit reservation was the preflight limit. Dashboard delta, prices and policy checks were not visible in the summary. No repeat needed. Ahmad and Claude still own the mismatch recording and unseen pair.
+
+### 12 Dec · Submission README · de199d9
+
+Published and verified the README on main. It compares Ahmad’s reported historical prices, explains the model-dependent Olostep calls and distinguishes estimated credits from Karem’s provider report. The free walkthrough uses the illustrative example. No application changes or provider calls. Tested a local summary command on simulated data only. Next, Karem checks the saved control prices and unresolved conditions privately. Ahmad and Claude own the reviewed recording PR. Update the picker instructions when the recording lands.
