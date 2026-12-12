@@ -73,7 +73,7 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
             <Logo className="mark" />
             MatchKaro
           </a>
-          <p className="top-note">Price-match checks for the showroom floor</p>
+          {!busy && <a href="/market" style={{color:"#ffbf48",fontSize:"clamp(13px, 3.6vw, 16px)",fontWeight:650,textDecoration:"underline",textUnderlineOffset:5}}>Market intelligence</a>}
         </header>
         <div className="tv-copy">
           <h1 id="hero-title" className="hero-title">
