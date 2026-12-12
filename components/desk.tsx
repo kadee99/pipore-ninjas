@@ -322,7 +322,7 @@ export function Desk() {
       <footer className="foot">
         <div className="foot-inner">
           <Logo className="foot-logo" />
-          <p className="foot-line" data-reveal="">
+          <p className="foot-line" data-reveal="" data-kinetic="">
             Check the digit before you match the price.
           </p>
           <div className="foot-meta">

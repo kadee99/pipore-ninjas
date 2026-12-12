@@ -126,7 +126,7 @@ export function TvHero({ onExample, onCheck, busy, recorded = null }: Props) {
           )}
         </header>
         <div className="tv-copy">
-          <h1 id="hero-title" className="hero-title">
+          <h1 id="hero-title" className="hero-title" data-kinetic="">
             <span>Would you match</span> <span>a Rs 37,000 difference?</span>
           </h1>
           <p className="hero-lede">
@@ -134,10 +134,10 @@ export function TvHero({ onExample, onCheck, busy, recorded = null }: Props) {
             lays out honest ways to keep the sale while they wait.
           </p>
           <div className="hero-actions">
-            <button type="button" className="primary primary-light" onClick={onExample} disabled={busy}>
+            <button type="button" className="primary primary-light" onClick={onExample} disabled={busy} data-magnet="">
               Run the example
             </button>
-            <button type="button" className="secondary secondary-light" onClick={onCheck}>
+            <button type="button" className="secondary secondary-light" onClick={onCheck} data-magnet="">
               Check a claim
             </button>
           </div>

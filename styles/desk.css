@@ -2037,3 +2037,190 @@ html[data-reveal="on"] [data-reveal].in::before {
 .ev-field {
   font-size: 13px;
 }
+
+/* =====================================================================
+   Motion layer. Every rule below is decoration on top of a page that
+   already works; reduced motion and touch screens get the still page.
+   ===================================================================== */
+
+/* Kinetic headlines: letters rise in, then thicken and narrow under the pointer like a lens. */
+[data-kinetic] .k-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+[data-kinetic] .k-l {
+  display: inline-block;
+  --f: 0;
+  font-variation-settings: "wght" calc(720 + 80 * var(--f)), "wdth" calc(100 - 24 * var(--f));
+  color: color-mix(in oklab, currentColor, var(--led) calc(var(--f) * 85%));
+  transition: font-variation-settings 0.18s linear, color 0.18s linear;
+}
+.hero-title .k-w,
+.hero-title .k-l {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title .k-l {
+    animation: k-rise 0.95s var(--ease) both;
+    animation-delay: calc(0.12s + var(--i) * 16ms);
+  }
+  .foot-line .k-l {
+    opacity: 0;
+  }
+  .foot-line.in .k-l {
+    opacity: 1;
+    animation: k-rise 0.9s var(--ease) both;
+    animation-delay: calc(var(--i) * 14ms);
+  }
+}
+@keyframes k-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(6deg);
+  }
+}
+
+/* Cursor: an exact dot and a ring that trails it; it grows over anything you can press. */
+.cur-dot,
+.cur-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+.cur-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.cur-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #fff;
+  mix-blend-mode: difference;
+  transition: opacity 0.2s linear, width 0.28s var(--ease), height 0.28s var(--ease), margin 0.28s var(--ease),
+    background 0.2s linear, border-color 0.2s linear;
+}
+html[data-cur-visible="1"] .cur-dot,
+html[data-cur-visible="1"] .cur-ring {
+  opacity: 1;
+}
+html[data-cur-state="action"] .cur-ring {
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  background: rgba(255, 176, 32, 0.16);
+  border-color: var(--led);
+  mix-blend-mode: normal;
+}
+html[data-cur-state="action"] .cur-dot {
+  background: var(--led);
+  mix-blend-mode: normal;
+}
+html[data-cur-state="text"] .cur-ring,
+html[data-cur-state="text"] .cur-dot {
+  opacity: 0;
+}
+html[data-cur-down] .cur-ring {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+html[data-cursor="on"],
+html[data-cursor="on"] :is(a, button, label, summary, [role="button"]) {
+  cursor: none;
+}
+html[data-cursor="on"] :is(input:not([type="file"]), textarea, select) {
+  cursor: text;
+}
+html[data-cursor="on"] select {
+  cursor: pointer;
+}
+[data-magnet] {
+  transition: transform 0.35s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  will-change: transform;
+}
+
+/* Page to page: the wordmark stays put while the page wipes up. */
+@view-transition {
+  navigation: auto;
+}
+.tv-top .wordmark {
+  view-transition-name: mk-brand;
+}
+::view-transition-old(root) {
+  animation: vt-out 0.45s var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.65s var(--ease) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4%) scale(0.985);
+  }
+}
+@keyframes vt-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Scroll-driven: a progress line on the desk, section titles that lift into place,
+   and the closing line that fills in as you reach it. */
+@supports (animation-timeline: scroll()) {
+  .shell::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 80;
+    background: var(--led);
+    box-shadow: 0 0 10px rgba(255, 176, 32, 0.7);
+    transform-origin: 0 50%;
+    animation: mk-progress linear both;
+    animation-timeline: scroll(root);
+    pointer-events: none;
+  }
+  @keyframes mk-progress {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-head h2,
+    .intro .ask {
+      animation: head-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes head-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(28px);
+    letter-spacing: 0.01em;
+  }
+}

@@ -50,6 +50,31 @@ const RESEARCH: Record<string, string> = {
   "55P7L": "https://github.com/kadee99/pipore-ninjas/pull/8",
 };
 
+/** Numbers that roll up once when they change; instant with reduced motion. */
+function Count({ n }: { n: number }) {
+  const [v, setV] = useState(n);
+  const from = useRef(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(n);
+      from.current = n;
+      return;
+    }
+    const a = from.current,
+      t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 700);
+      setV(Math.round(a + (n - a) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step);
+      else from.current = n;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [n]);
+  return <>{v}</>;
+}
+
 function External() {
   return (
     <svg aria-hidden="true" className={s.ext} width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -181,6 +206,7 @@ function Detail({
         <button
           type="button"
           className={s.copy}
+          data-magnet=""
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(brief);
@@ -245,7 +271,7 @@ export default function Board({ samples }: { samples: Listing[] }) {
 
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     document.documentElement.dataset.sheet = "open";
@@ -318,7 +344,7 @@ export default function Board({ samples }: { samples: Listing[] }) {
               Clear reports
             </button>
           )}
-          <label className={s.load} data-busy={busy || undefined}>
+          <label className={s.load} data-busy={busy || undefined} data-magnet="">
             {busy ? "Reading…" : "Open reports"}
             <input
               className="sr-only"
@@ -351,7 +377,9 @@ export default function Board({ samples }: { samples: Listing[] }) {
             ).map(([n, t]) => (
               <div key={t}>
                 <dt>{t}</dt>
-                <dd>{n}</dd>
+                <dd>
+                  <Count n={n} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -415,10 +443,10 @@ export default function Board({ samples }: { samples: Listing[] }) {
                     </tr>
                   </thead>
                   <tbody onKeyDown={onRowsKey}>
-                    {shown.map((p) => {
+                    {shown.map((p, r) => {
                       const on = !!active && key(p) === key(active);
                       return (
-                        <tr key={key(p)} data-on={on || undefined}>
+                        <tr key={key(p)} data-on={on || undefined} style={{ "--r": r } as React.CSSProperties}>
                           <td className={s.modelCell}>
                             <button
                               type="button"

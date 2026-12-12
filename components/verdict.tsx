@@ -219,7 +219,7 @@ function NextSteps({ result, onAllEvidence }: { result: CaseResult; onAllEvidenc
   return (
     <nav className="next" aria-label="Next steps">
       {n > 0 && (
-        <button type="button" className="next-step next-main" onClick={() => go("paths-title")}>
+        <button type="button" className="next-step next-main" data-magnet="" onClick={() => go("paths-title")}>
           {n === 1 ? "See the way to keep the sale" : `See ${n} ways to keep the sale`}
         </button>
       )}

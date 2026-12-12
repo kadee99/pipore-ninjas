@@ -46,6 +46,7 @@
   min-height: 56px;
 }
 .brand {
+  view-transition-name: mk-brand;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -944,5 +945,41 @@ td.num {
   .panel,
   .app[data-open] .panel {
     transition: none;
+  }
+}
+
+/* Motion: the tags slide onto the panel each time the selection changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .tag {
+    animation: tag-in 0.5s var(--ease) both;
+  }
+  .tag + .tag {
+    animation-delay: 0.07s;
+  }
+  .gapNum {
+    animation: num-in 0.55s var(--ease) both;
+  }
+  .table tbody tr {
+    animation: row-in 0.5s var(--ease) both;
+    animation-delay: calc(min(var(--r, 0), 14) * 22ms);
+  }
+}
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-1.5deg);
+  }
+}
+@keyframes num-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
