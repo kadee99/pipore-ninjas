@@ -8,6 +8,7 @@ import {
 } from "../shared/contract";
 import { demoId, example } from "./example";
 import { maxCredits, investigate } from "./investigate";
+import { findRecorded, replayRecorded } from "./replays";
 
 type Row = {
   owner: string;
@@ -100,7 +101,10 @@ async function run(
   input: CaseInput,
   emit: (e: Record<string, unknown>) => void,
 ) {
-  if (input.mode === "replay") return example(id);
+  if (input.mode === "replay") {
+    const rec = findRecorded(input.replayId);
+    return rec ? replayRecorded(id, rec, emit) : example(id);
+  }
   db.spent += maxCredits;
   let billed = 0;
   try {
@@ -140,14 +144,19 @@ export async function submit(req: Request) {
   }
   if (input.mode === "live" && (!cookies(req) || !enabled(req)))
     return disabled();
-  if (input.mode === "replay" && input.replayId !== demoId)
+  if (input.mode === "replay" && input.replayId !== demoId && !findRecorded(input.replayId))
     return fail("not_found", "Unknown example.", 404);
   if (db.cases.size >= 500)
     return fail("rate_limited", "Local session capacity reached.", 429);
   const meta = {
     caseId: crypto.randomUUID(),
     mode: input.mode,
-    provenance: input.mode === "live" ? null : ("illustrative" as const),
+    provenance:
+      input.mode === "live"
+        ? null
+        : findRecorded(input.replayId)
+          ? ("recorded" as const)
+          : ("illustrative" as const),
   };
   const row: Row = {
     owner,
