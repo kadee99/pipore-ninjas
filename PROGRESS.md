@@ -8,7 +8,7 @@
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Recording merged. Use the ahmad assignment in [market research](docs/market.md). Report pilot coverage on #1. |
+| Ahmad + Claude | [Follow the four-retailer assignment and recovery guide](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7658886830). |
 | Karem + Codex | 55P7L prices and review decision verified. 98P8L pilot tie confirmed. Continue useful catalogue coverage with the existing ledger. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
@@ -226,3 +226,7 @@ Six research requests (one Map, two structured scrapes, three searches) debited 
 ### 13 Dec · Pilot pair reviewed
 
 Karem’s saved pilot output shows the TCL 98P8L listed at Rs 840,000 at both Lahore Centre and Urban Electronics. The recorded price gap is zero. Lahore Centre availability is unknown and Urban Electronics requires a call to confirm. No lower price was observed for this pair. The output confirms the saved values only, with no fresh checks of the listings. Next, continue from the pilot ledger with the verified free allowance. The reviewed recording remains available for a zero-credit demo. No new calls by Codex.
+
+### 13 Dec · Scanner recovery support
+
+Added a backup and skip command for a single reconciled pending request and filtered air conditioner listings. Ten offline tests passed at fc26011. Follow the [team handoff](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7658886830) for ownership and recovery instructions. Leave running jobs alone. Keep local reports and billing information private.
