@@ -40,6 +40,7 @@ function Mark() {
   return (
     <path
       className="pz-mark"
+      pathLength={1}
       d={`M${x} ${y + l}V${y}H${x + l} M${x + w - l} ${y}H${x + w}V${y + l} M${x + w} ${y + h - l}V${y + h}H${x + w - l} M${x + l} ${y + h}H${x}V${y + h - l}`}
     />
   );
@@ -53,7 +54,12 @@ function Code({ code, kind }: { code: string; kind: "led" | "print" }) {
           const lit = LIT[ch] ?? [];
           const other = LIT[(kind === "led" ? THEIRS : OURS)[i]] ?? [];
           return (
-            <g key={i} transform={`translate(${i * STEP + 8} 0)`} data-diff={i === DIFF || undefined}>
+            <g
+              key={i}
+              transform={`translate(${i * STEP + 8} 0)`}
+              data-diff={i === DIFF || undefined}
+              style={{ ["--i" as string]: i }}
+            >
               {SEGS.map((s) => {
                 const on = lit.includes(s);
                 const there = other.includes(s);
@@ -156,6 +162,9 @@ export function Poster({ onExample, onCheck, busy, recorded = null }: Props) {
 
         <div className="pz-tv">
           <div className="pz-glass">
+            <i className="pz-crt" aria-hidden="true" />
+            <i className="pz-sheen" aria-hidden="true" />
+            <i className="pz-standby" aria-hidden="true" />
             <p className="pz-tag pz-tag-ours">
               <span className="pz-k">Our showroom</span>
               <span className="pz-v">TCL 55P7L at Lahore Centre</span>
