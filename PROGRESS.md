@@ -9,7 +9,7 @@
 | Next owner | Next step |
 | --- | --- |
 | Ahmad + Claude | Recording merged. Use the ahmad assignment in [market research](docs/market.md). Report pilot coverage on #1. |
-| Karem + Codex | 55P7L prices and review decision verified. Use the karem assignment in [market research](docs/market.md). |
+| Karem + Codex | 55P7L prices and review decision verified. Pilot complete. Verify the saved pair before expanding coverage. |
 | Team | [#7](https://github.com/kadee99/pipore-ninjas/pull/7) merged at de89a5c. Local checks can proceed when operators choose. Record the video last. |
 
 ### 12 Dec · Codex review · main 0d5481f
@@ -218,3 +218,7 @@ Both operators should pull main and rerun only the balance command first. Confir
 ### 12 Dec · Karem verified the balance fix at b43fdb5
 
 The local balance read now matches the dashboard. Usage is allowed and the base plan check passed. No research requests were made by the balance command. Credit origin and automatic refill settings are separate manual checks. Next, Karem can run the single pilot after confirming free-only usage and refills off. Keep account totals and raw reports private.
+
+### 12 Dec · Karem catalogue pilot completed
+
+Six research requests (one Map, two structured scrapes, three searches) debited 66 credits in total. Two observations yielded one same-model comparison. The competing offer was not lower. The summary alone does not establish whether prices tied or Lahore Centre was cheaper. Next, inspect the saved model, prices and sources locally before continuing with the existing ledger. No repeat pilot. Ahmad’s separate coverage update is pending.
