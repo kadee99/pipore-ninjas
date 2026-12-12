@@ -1,0 +1,77 @@
+// node --test scripts/market.test.mjs. Subprocesses have stubbed fetch and isolated working directories.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+const stub=`
+import {appendFileSync,writeFileSync,readFileSync} from 'node:fs';
+let credits=+readFileSync('balance','utf8');
+global.fetch=async (u,opts)=>{
+  if(!u.startsWith('https://api.olostep.com/'))throw Error();
+  if(u.endsWith('/user/credits/info'))return Response.json({credits,allow_usage:true});
+  const b=JSON.parse(opts.body);
+  const cost=u.endsWith('maps')?1:u.endsWith('searches')?15:b.llm_extract?10:1;
+  const debit=process.env.BAD==='extra'?cost+1:cost;
+  credits-=debit;
+  writeFileSync('balance',String(credits));
+  appendFileSync('calls',JSON.stringify(b)+'\\n');
+  if(process.env.BAD==='network')throw Error('secret');
+  const site=b.query?.split(' ')[0].slice(5);
+  const price=b.url_to_scrape?.includes('lahorecentre')?'161500':'157000';
+  return Response.json({credits_consumed:cost,urls:['https://www.lahorecentre.com/products/tcl-55p7l-tv'],
+    result:{links:site?[{url:'https://'+site+'/products/tcl-55p7l-tv'},{url:'https://example.org/tcl-55p7l'}]:[],
+      markdown_content:'# TCL 55P7L TV\\nRs '+price+'\\nIn Stock',
+      json_content:{price,model:'55P7L'}}});
+};`;
+function setup(t,who='karem'){
+  const cwd=mkdtempSync(join(tmpdir(),'market-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const path=n=>join(cwd,n);
+  writeFileSync(path('stub.mjs'),stub);
+  writeFileSync(path('balance'),who==='karem'?'136':'111');
+  writeFileSync(path('calls'),'');
+  const run=(args,extra={})=>spawnSync(process.execPath,['--import',pathToFileURL(path('stub.mjs')).href,
+    resolve('scripts/market.mjs'),who,...args],{cwd,encoding:'utf8',env:{...process.env,VERCEL:'',MATCHKARO_LIVE:'1',MARKET_FREE_ONLY:'1',OLOSTEP_API_KEY:'test',...extra}});
+  return {run,read:n=>readFileSync(path(n),'utf8')};
+}
+for(const owner of ['karem','ahmad'])test(owner+' pilot, resume, exact-model report and no repeat',t=>{
+  const {run,read}=setup(t,owner);
+  assert.equal(run(['--balance']).status,0);
+  assert.equal(run(['--live','136']).status,1);
+  assert.equal(read('calls'),'');
+  const pilot=run(['--pilot']);
+  assert.equal(pilot.status,0,pilot.stderr);
+  const remaining=owner==='karem'?75:50;
+  assert.equal(read('balance'),String(remaining));
+  const before=read('calls');
+  assert.equal(run(['--pilot']).status,1);
+  assert.equal(read('calls'),before);
+  assert.equal(run(['--live',String(remaining+1)]).status,1);
+  const job=run(['--live',String(remaining)]);
+  assert.equal(job.status,0,job.stderr);
+  const log=read('calls').trim().split('\n');
+  assert.equal(new Set(log).size,log.length);
+  assert.ok(read('calls').startsWith(before));
+  assert.ok(!read('calls').includes('example.org'));
+  const rpt=JSON.parse(read('.local/market/'+owner+'.json'));
+  assert.equal(rpt.matches[0].storeMinusRetailerPkr,4500);
+  assert.equal(rpt.matches[0].retailer.site,owner==='karem'?'urbanelectronics.pk':'shandaarbuy.pk');
+
+  assert.equal(read('balance'),'0');
+});
+test('interruption preserves the lock on the paid request',t=>{
+  const {run,read}=setup(t);
+  assert.equal(run(['--pilot'],{BAD:'network'}).status,1);
+  assert.equal(run(['--pilot']).status,1);
+  assert.equal(read('balance'),'135');
+});
+test('requires free-only acknowledgement and stops after unexpected debit',t=>{
+  const {run,read}=setup(t);
+  assert.equal(run(['--pilot'],{MARKET_FREE_ONLY:''}).status,1);
+  assert.equal(read('balance'),'136');
+  assert.equal(run(['--pilot'],{BAD:'extra'}).status,1);
+  assert.equal(read('balance'),'134');
+});
