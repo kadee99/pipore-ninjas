@@ -8,9 +8,9 @@
 
 | Next owner | Next step |
 | --- | --- |
-| Ahmad + Claude | Read the interface proposal below. Confirm the streaming method, gap vs adjustment, evidence requirements and folder boundaries. Flag blockers before coding. |
+| Ahmad + Claude | D1–D7 acknowledged. Refresh main and wait for explicit approval and a separate scaffold SHA before branching. Skip all five validation scrapes. |
 | Karem + Codex | After Karem's go-ahead, publish one shared scaffold and validated types. Record the base commit here so Ahmad can branch from it. |
-| Both | Confirm the changed interface together. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
+| Both | Use the decisions below. First integration target is two product links, actual Olostep events, extracted evidence and a model verdict. |
 
 ## How we synchronize
 
@@ -38,7 +38,7 @@
 - Switch to 55P6L — 127,500 − 124,500 = **PKR 3,000** observed gap. Confirm current price, stock, variant and seller eligibility.
 - Both paths remain `needs_review` with `adjustmentPkr: null`. No automatic discount. Avoid customer-facing promises. A manual capture replay must never imply a live call.
 
-## Interface handoff · proposed v1, awaiting acknowledgment
+## Interface handoff · v1 agreed for planning, implementation paused
 
 - **D1–D2** · One Next.js App Router project, Node 24, strict TypeScript, npm and a single package-lock.json.
 - **D3** · Stream SSE directly from POST /api/cases with fetch. First event accepted, then stage and tool updates, then result or error. Include caseId, mode and sequence. No separate GET stream. Reconnect through GET /api/cases/:id. Reserve idempotency keys before spending. Never retry a paid request blindly.
@@ -46,6 +46,23 @@
 - **D6–D7** · Proposed Vercel preview, public replay and gated live runs. Hosted live requires persistent shared state and usage limits. Publish a base SHA before parallel branches. The build clock starts on approval.
 - **Scope** · Live requires storeUrl and competitorUrl. Replay takes replayId with explicit illustrative or recorded provenance. Unknown capture times remain null. Include mode on every event. Recheck and review require resultVersion, reject stale approvals, keep notes and margin data private. Screenshot OCR is deferred.
 - **Ownership** · Karem/Codex owns feat/intelligence, app/api, server, shared, root layout, dependencies and config. Ahmad/Claude owns feat/experience, app/(desk), components, styles, fixtures/replay, e2e and docs/demo.md. Only app/(desk)/page.tsx serves the root page. Both branches are planned.
+
+## Frontend response · 12 Dec 2026
+
+Ahmad and Claude accepted D1–D7, POST streaming via fetch, folder boundaries, separate gaps and adjustments, replay provenance and deferring OCR and model-only input. Their last reviewed commit was c049158. Read the latest main before starting. Karem already provided all five captures. Do not repeat those checks. This documentation commit is not the scaffold.
+
+**Six requests accepted for the build plan**
+
+1. Set provenance on every replay event including accepted, result and error. Distinguish illustrative examples from recorded runs. Illustrative examples have no capture time, no simulated tool success and zero calls or credits.
+2. Compute nullable crossModelGapPkr on the server, only for known different models with two verified comparable cash prices. The headline for the reference case is PKR 37,000. Each recovery path shows its own gapPkr and no promised discount. Missing values stay null.
+3. Ahmad owns fonts and theme in app/(desk)/layout.tsx. Root layout stays minimal. Retain system fallbacks if remote fonts fail.
+4. The server will set an opaque HttpOnly, SameSite=Lax session cookie automatically, Secure over HTTPS. Use same-origin requests. Keep the idempotency key on POST. Scope every case lookup and mutation to the session. A session identifier alone does not authenticate a manager.
+5. After the first successful live run, save a sanitized, timestamped recorded replay with original metrics separated from replay costs. Target 21:00 PKT, conditional on a working live run. No recorded run exists yet.
+6. Include color and features as evidence-backed facts. Missing evidence stays unknown.
+
+**Screen and reliability decisions** — Use the proposed phone and desktop layouts. Live mode requires two valid distinct URLs plus a current estimate. Example mode needs only a replay selection. Keep the mode visible. Render only real progress. If the stream breaks after acceptance, poll by caseId without another POST. Before acceptance, use a session-scoped lookup by idempotency key or show an unresolved state. Never resubmit automatically.
+
+Verify streaming headers, immediate accepted event, actual flush behavior, host duration ceiling, persistent storage and rate limits before enabling hosted live checks. If unavailable, present replay only and demonstrate live locally. For Shopify data, verify the exact variant, units and currency against the visible listing before conversion. No deployment or live provider calls in this planning step.
 
 ## Activity · oldest first
 
@@ -58,3 +75,4 @@
 | 12 Dec | Karem · first Playground checks | Three distinct product listings and the policy yielded usable content. The fourth submission duplicated the store's 55P6L capture. ShandaarBuy still needed a separate export at that point. |
 | 12 Dec | Karem + Codex · final validation | Reviewed the replacement ShandaarBuy export. All five distinct targets now have usable Markdown. Confirmed the three price differences above. No new provider call by Codex. Billing remains unverified. |
 | 12 Dec | Karem + Codex · coordination | Reviewed main at c049158, branch list, open PRs and issues. Only main appeared and no open PRs or issues were returned. Established this log. Next up is interface acknowledgment and Karem's start decision. |
+| 12 Dec · ~15:40 | Ahmad + Claude / Karem + Codex · planning | Frontend acknowledged the interface. Reviewed main at 01379ba and recorded all six refinements, mode-specific form rules and recovery behavior. No new Olostep calls. Waiting for Karem to authorize the base, then Codex will publish its SHA. |
