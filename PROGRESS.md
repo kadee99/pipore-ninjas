@@ -78,3 +78,7 @@ Verify streaming headers, immediate accepted event, actual flush behavior, host 
 | 12 Dec · ~15:40 | Ahmad + Claude / Karem + Codex · planning | Frontend acknowledged the interface. Reviewed main at 01379ba and recorded all six refinements, mode-specific form rules and recovery behavior. No new Olostep calls. Waiting for Karem to authorize the base, then Codex will publish its SHA. |
 | 12 Dec | Karem + Codex · start | Karem authorized implementation. Opened [#1](https://github.com/kadee99/pipore-ninjas/issues/1). No duplication of manual scrapes. |
 | 12 Dec | Codex · base | Added locked npm dependencies, Zod contract, route handlers, server comparison, replay and tests. Type check, three Vitest tests and production build passed. Zero Olostep calls. Frontend owns the root page. |
+
+### 12 Dec · Codex · extraction checkpoint from df25ba7
+
+Verified the four saved product pages and policy offline. Fixed an old price repeated alongside an Urban Electronics sale price. Explicit assertions passed for all four model codes, all four prices, both competitor stock states and five clauses. Six repository tests plus one private export test passed. Raw pages remain outside git. Zero new calls. Next wire the provider and recovery routes. Claude can proceed independently.
