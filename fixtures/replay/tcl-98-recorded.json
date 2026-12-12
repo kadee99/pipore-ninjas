@@ -1,0 +1,655 @@
+{
+  "id": "tcl-98-recorded",
+  "title": "TCL 98C7K same model (recorded)",
+  "capturedAt": "2026-12-12T16:39:22.860Z",
+  "events": [
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 0,
+      "type": "accepted",
+      "estimate": {
+        "maxCredits": 112
+      }
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 1,
+      "type": "stage",
+      "stage": "read",
+      "state": "started",
+      "elapsedMs": 0
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 2,
+      "type": "tool",
+      "callId": "c1",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 3,
+      "type": "tool",
+      "callId": "c2",
+      "tool": "structured_scrape",
+      "domain": "ledmart.pk",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 10,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 4,
+      "type": "tool",
+      "callId": "c3",
+      "tool": "scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "started",
+      "elapsedMs": 0,
+      "creditsEstimated": 1,
+      "summary": "Request sent"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 5,
+      "type": "tool",
+      "callId": "c2",
+      "tool": "structured_scrape",
+      "domain": "ledmart.pk",
+      "state": "ok",
+      "elapsedMs": 5806,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 6,
+      "type": "tool",
+      "callId": "c3",
+      "tool": "scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "ok",
+      "elapsedMs": 6181,
+      "creditsEstimated": 1,
+      "creditsReported": 1,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 7,
+      "type": "tool",
+      "callId": "c1",
+      "tool": "structured_scrape",
+      "domain": "www.lahorecentre.com",
+      "state": "ok",
+      "elapsedMs": 8203,
+      "creditsEstimated": 10,
+      "creditsReported": 10,
+      "summary": "Response received"
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 8,
+      "type": "stage",
+      "stage": "read",
+      "state": "done",
+      "elapsedMs": 8203
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 9,
+      "type": "stage",
+      "stage": "compare",
+      "state": "started",
+      "elapsedMs": 8203
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 10,
+      "type": "stage",
+      "stage": "compare",
+      "state": "done",
+      "elapsedMs": 8203
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 11,
+      "type": "stage",
+      "stage": "review",
+      "state": "started",
+      "elapsedMs": 8203
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 12,
+      "type": "stage",
+      "stage": "review",
+      "state": "done",
+      "elapsedMs": 8204
+    },
+    {
+      "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+      "mode": "live",
+      "provenance": null,
+      "seq": 13,
+      "type": "result",
+      "result": {
+        "caseId": "caa770e4-c260-4e47-9eeb-738f33c23f05",
+        "mode": "live",
+        "provenance": null,
+        "resultVersion": 1,
+        "identity": "same",
+        "crossModelGapPkr": null,
+        "modelDiff": {
+          "store": "98C7K",
+          "competitor": "98C7K",
+          "diffIndexes": []
+        },
+        "offers": [
+          {
+            "id": "offer-c1",
+            "role": "store",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "seller": "Lahore Centre",
+            "domain": "lahorecentre.com",
+            "title": {
+              "value": "TCL QD-MINI LED TV 98C7K 98 Inches",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-title"
+              ]
+            },
+            "modelRaw": {
+              "value": "98C7K",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-modelRaw"
+              ]
+            },
+            "modelNormalized": {
+              "value": "98C7K",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-modelNormalized"
+              ]
+            },
+            "brand": {
+              "value": "TCL",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-brand"
+              ]
+            },
+            "color": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "features": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "sizeInches": {
+              "value": 98,
+              "status": "verified",
+              "evidenceIds": [
+                "c1-sizeInches"
+              ]
+            },
+            "pricePkr": {
+              "value": 1235000,
+              "status": "verified",
+              "evidenceIds": [
+                "c1-pricePkr"
+              ]
+            },
+            "priceKind": {
+              "value": "cash",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-priceKind"
+              ]
+            },
+            "stock": {
+              "value": "out_of_stock",
+              "status": "verified",
+              "evidenceIds": [
+                "c1-stock"
+              ]
+            },
+            "authorization": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "exclusions": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "checkedAt": "2026-12-12T16:39:22.860Z"
+          },
+          {
+            "id": "offer-c2",
+            "role": "competitor",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "seller": "ledmart.pk",
+            "domain": "ledmart.pk",
+            "title": {
+              "value": "TCL 98C7K 98\" 4K Mini QLED",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-title"
+              ]
+            },
+            "modelRaw": {
+              "value": "98C7K",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-modelRaw"
+              ]
+            },
+            "modelNormalized": {
+              "value": "98C7K",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-modelNormalized"
+              ]
+            },
+            "brand": {
+              "value": "TCL",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-brand"
+              ]
+            },
+            "color": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "features": {
+              "value": [
+                "QLED",
+                "4K"
+              ],
+              "status": "verified",
+              "evidenceIds": [
+                "c2-features"
+              ]
+            },
+            "sizeInches": {
+              "value": 98,
+              "status": "verified",
+              "evidenceIds": [
+                "c2-sizeInches"
+              ]
+            },
+            "pricePkr": {
+              "value": 1140000,
+              "status": "verified",
+              "evidenceIds": [
+                "c2-pricePkr"
+              ]
+            },
+            "priceKind": {
+              "value": "cash",
+              "status": "verified",
+              "evidenceIds": [
+                "c2-priceKind"
+              ]
+            },
+            "stock": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "authorization": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "exclusions": {
+              "value": null,
+              "status": "unknown",
+              "evidenceIds": []
+            },
+            "checkedAt": "2026-12-12T16:39:20.464Z"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "c3-variant",
+            "field": "policy.variant",
+            "excerpt": "- The product must be the same brand, model, size, color, and have the same features as the one we offer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T16:39:20.838Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-stock",
+            "field": "policy.stock",
+            "excerpt": "- The lower-priced item must be currently in stock and available for immediate purchase from a reputable retailer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T16:39:20.838Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-authorization",
+            "field": "policy.authorization",
+            "excerpt": "- For online price matches, the competitor's website must be an authorized retailer.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T16:39:20.838Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-exclusions",
+            "field": "policy.exclusions",
+            "excerpt": "- We do not price match clearance, closeout, liquidation sales, or limited quantity offers.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T16:39:20.838Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c3-price",
+            "field": "policy.price",
+            "excerpt": "- If you find an identical product available at a lower price from a competitor, we will match that price.",
+            "sourceUrl": "https://www.lahorecentre.com/pages/price-matching-policy",
+            "capturedAt": "2026-12-12T16:39:20.838Z",
+            "tool": "scrape",
+            "callId": "c3"
+          },
+          {
+            "id": "c1-pricePkr",
+            "offerId": "offer-c1",
+            "field": "pricePkr",
+            "excerpt": "Rs.1,235,000",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-title",
+            "offerId": "offer-c1",
+            "field": "title",
+            "excerpt": "TCL QD-MINI LED TV 98C7K 98 Inches",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-modelRaw",
+            "offerId": "offer-c1",
+            "field": "modelRaw",
+            "excerpt": "TCL QD-MINI LED TV 98C7K 98 Inches",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-modelNormalized",
+            "offerId": "offer-c1",
+            "field": "modelNormalized",
+            "excerpt": "TCL QD-MINI LED TV 98C7K 98 Inches",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-sizeInches",
+            "offerId": "offer-c1",
+            "field": "sizeInches",
+            "excerpt": "TCL QD-MINI LED TV 98C7K 98 Inches",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-brand",
+            "offerId": "offer-c1",
+            "field": "brand",
+            "excerpt": "TCL QD-MINI LED TV 98C7K 98 Inches",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-priceKind",
+            "offerId": "offer-c1",
+            "field": "priceKind",
+            "excerpt": "Rs.1,235,000",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c1-stock",
+            "offerId": "offer-c1",
+            "field": "stock",
+            "excerpt": "Sold Out",
+            "sourceUrl": "https://www.lahorecentre.com/products/tcl-qd-mini-led-tv-98c7k-98-inches",
+            "capturedAt": "2026-12-12T16:39:22.860Z",
+            "tool": "structured_scrape",
+            "callId": "c1"
+          },
+          {
+            "id": "c2-pricePkr",
+            "offerId": "offer-c2",
+            "field": "pricePkr",
+            "excerpt": "Rs. 1,140,000",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-title",
+            "offerId": "offer-c2",
+            "field": "title",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-modelRaw",
+            "offerId": "offer-c2",
+            "field": "modelRaw",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-modelNormalized",
+            "offerId": "offer-c2",
+            "field": "modelNormalized",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-sizeInches",
+            "offerId": "offer-c2",
+            "field": "sizeInches",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-brand",
+            "offerId": "offer-c2",
+            "field": "brand",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-priceKind",
+            "offerId": "offer-c2",
+            "field": "priceKind",
+            "excerpt": "Rs. 1,140,000",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          },
+          {
+            "id": "c2-features",
+            "offerId": "offer-c2",
+            "field": "features",
+            "excerpt": "TCL 98C7K 98\" 4K Mini QLED",
+            "sourceUrl": "https://ledmart.pk/product/tcl-98c7k",
+            "capturedAt": "2026-12-12T16:39:20.464Z",
+            "tool": "structured_scrape",
+            "callId": "c2"
+          }
+        ],
+        "paths": [
+          {
+            "id": "keep_model",
+            "kind": "keep_model",
+            "storeOfferId": "offer-c1",
+            "competitorOfferId": "offer-c2",
+            "gapPkr": 95000,
+            "adjustmentPkr": null,
+            "decision": "needs_review",
+            "policyChecks": [
+              {
+                "id": "identical_model",
+                "label": "Confirm model code",
+                "status": "pass",
+                "clauseExcerpt": "",
+                "evidenceIds": [
+                  "c1-modelRaw",
+                  "c2-modelRaw"
+                ]
+              },
+              {
+                "id": "variant",
+                "label": "Check exact size, color and features",
+                "status": "unknown",
+                "clauseExcerpt": "- The product must be the same brand, model, size, color, and have the same features as the one we offer.",
+                "evidenceIds": [
+                  "c3-variant"
+                ]
+              },
+              {
+                "id": "price",
+                "label": "Verify a lower cash price",
+                "status": "pass",
+                "clauseExcerpt": "- If you find an identical product available at a lower price from a competitor, we will match that price.",
+                "evidenceIds": [
+                  "c1-pricePkr",
+                  "c2-pricePkr",
+                  "c3-price"
+                ]
+              },
+              {
+                "id": "stock",
+                "label": "Confirm immediate availability",
+                "status": "unknown",
+                "clauseExcerpt": "- The lower-priced item must be currently in stock and available for immediate purchase from a reputable retailer.",
+                "evidenceIds": [
+                  "c3-stock"
+                ]
+              },
+              {
+                "id": "authorization",
+                "label": "Verify seller with manufacturer",
+                "status": "unknown",
+                "clauseExcerpt": "- For online price matches, the competitor's website must be an authorized retailer.",
+                "evidenceIds": [
+                  "c3-authorization"
+                ]
+              },
+              {
+                "id": "exclusions",
+                "label": "Check exclusions and stacking",
+                "status": "unknown",
+                "clauseExcerpt": "- We do not price match clearance, closeout, liquidation sales, or limited quantity offers.",
+                "evidenceIds": [
+                  "c3-exclusions"
+                ]
+              }
+            ],
+            "unresolved": [
+              "Check exact size, color and features",
+              "Confirm immediate availability",
+              "Verify seller with manufacturer",
+              "Check exclusions and stacking"
+            ],
+            "reasonCodes": [
+              "variant",
+              "stock",
+              "authorization",
+              "exclusions"
+            ]
+          }
+        ],
+        "warnings": [],
+        "usage": {
+          "creditsEstimated": 21,
+          "creditsReported": 21,
+          "calls": 3,
+          "elapsedMs": 8204
+        },
+        "startedAt": "2026-12-12T16:39:14.657Z",
+        "finishedAt": "2026-12-12T16:39:22.860Z"
+      }
+    }
+  ]
+}
