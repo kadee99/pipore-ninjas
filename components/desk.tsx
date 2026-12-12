@@ -240,6 +240,10 @@ export function Desk() {
           const id = replays?.[0]?.id;
           if (id) void start({ mode: "replay", replayId: id });
         }}
+        recorded={(() => {
+          const r = replays?.find((x) => x.provenance === "recorded" && x.id === "tcl-55-recorded") ?? replays?.find((x) => x.provenance === "recorded");
+          return r && r.capturedAt ? { when: pkt(r.capturedAt), onRun: () => void start({ mode: "replay", replayId: r.id }) } : null;
+        })()}
         onCheck={() => {
           const target = document.getElementById("ask");
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

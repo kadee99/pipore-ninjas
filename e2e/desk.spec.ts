@@ -588,3 +588,14 @@ test("the 98C7K recording shows a same-model case held for review, with stock le
   await expect(page.locator(".trace .usage-now")).toContainText("0 credits");
   expect(outside).toEqual([]);
 });
+
+test("the hero reaches the recorded check and market intelligence in one tap", async ({ page }) => {
+  await page.goto("/");
+  const replay = page.getByRole("button", { name: /Replay a real Olostep check/ });
+  await expect(replay).toBeInViewport();
+  await expect(replay).toContainText("Recorded 12 Dec, 20:51 PKT");
+  await expect(page.getByRole("link", { name: /Market intelligence/ }).first()).toBeInViewport();
+  await replay.click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
+});

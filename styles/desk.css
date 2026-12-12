@@ -1905,3 +1905,79 @@ html[data-reveal="on"] [data-reveal].in::before {
     transition: none !important;
   }
 }
+
+/* Market board: the phone detail sheet holds the list still underneath it. */
+@media (max-width: 959px) {
+  html[data-sheet="open"] {
+    overflow: hidden;
+  }
+}
+
+/* Hero: the other two ways in, one tap each. */
+.tv-nav a {
+  color: #ffbf48;
+  font-weight: 650;
+  font-size: clamp(13px, 3.6vw, 16px);
+  text-decoration: none;
+  padding: 8px 2px;
+  box-shadow: inset 0 -2px 0 rgba(255, 191, 72, 0.55);
+  transition: box-shadow 0.18s var(--ease), color 0.18s var(--ease);
+}
+.tv-nav a:hover {
+  color: #ffd27a;
+  box-shadow: inset 0 -2px 0 #ffd27a;
+}
+.hero-quick {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  max-width: 560px;
+}
+.hero-quick a,
+.hero-quick button {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 0 8px 14px;
+  color: var(--glass-ink);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: inset 2px 0 rgba(255, 176, 32, 0.55);
+  transition: box-shadow 0.18s var(--ease);
+  font: inherit;
+}
+.hero-quick a:hover,
+.hero-quick button:hover:not(:disabled) {
+  box-shadow: inset 3px 0 var(--led);
+}
+.hero-quick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.hq-k {
+  font-weight: 650;
+  font-size: 15px;
+  color: #fff;
+}
+.hq-v {
+  font-size: 13px;
+  color: var(--glass-ink-2);
+}
+.tv .hero-quick :focus-visible {
+  outline: 3px solid var(--led);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .hero-quick {
+    margin-top: 12px;
+    gap: 2px 18px;
+  }
+  .hq-v {
+    display: none;
+  }
+}
