@@ -11,6 +11,7 @@ import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
 import { pkt } from "./format";
 import { announce } from "./summary";
+import { Hero } from "./hero";
 
 export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
 export type Mode = CaseInput["mode"];
@@ -189,10 +190,24 @@ export function Desk() {
         <p className="top-note">Price-match checks for the showroom floor</p>
       </header>
 
+      <Hero
+        busy={running}
+        onExample={() => {
+          const id = replays?.[0]?.id;
+          if (id) void start({ mode: "replay", replayId: id });
+        }}
+        onCheck={() => {
+          const target = document.getElementById("ask");
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          window.setTimeout(() => (document.querySelector<HTMLElement>(".check input, .check .primary"))?.focus({ preventScroll: true }), reduce ? 0 : 450);
+        }}
+      />
+
       <div className="layout">
         <main className="main" id="main">
           <section className="intro" aria-labelledby="ask">
-            <h1 id="ask">What did the customer show you?</h1>
+            <h2 id="ask" className="ask">What did the customer show you?</h2>
             <p className="lede">
               Paste our listing and the customer&apos;s link. MatchKaro reads both pages with Olostep, checks whether it is
               the same TV and lays out the honest ways to keep the sale.

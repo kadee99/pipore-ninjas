@@ -72,7 +72,7 @@ for (const vp of [
     await page.setViewportSize(vp);
     await page.goto("/");
     await expect(page.getByText("Example data.")).toBeVisible();
-    await page.getByRole("button", { name: /Run the example/ }).click();
+    await page.getByRole("button", { name: /^Run the example: / }).click();
 
     await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
     await expect(page.getByRole("img", { name: /Our listing: model 55P7L, character 4 differs/ })).toBeVisible();
@@ -100,7 +100,7 @@ test("duplicate clicks send a single request", async ({ page }) => {
     await route.continue();
   });
   await page.goto("/");
-  const run = page.getByRole("button", { name: /Run the example/ });
+  const run = page.getByRole("button", { name: /^Run the example: / });
   // Three taps in the same frame, before React can disable the button.
   await run.evaluate((el: HTMLElement) => {
     el.click();
@@ -204,7 +204,7 @@ test("an expired session stops polling and explains what happened", async ({ pag
 
 test("evidence drawer opens from a fact and closes with Escape", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   await page.getByRole("button", { name: "Source for Lahore Centre price" }).click();
   const drawer = page.getByRole("dialog", { name: "Evidence" });
   await expect(drawer).toBeVisible();
@@ -216,7 +216,7 @@ test("evidence drawer opens from a fact and closes with Escape", async ({ page }
 
 test("hold records a manager hold and approval stays off", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   await page.locator(".path[data-kind=keep_model]").getByRole("button", { name: "Hold for manager" }).click();
   await expect(page.locator(".path[data-kind=keep_model] .held")).toContainText("Held for manager review");
 });
@@ -224,7 +224,7 @@ test("hold records a manager hold and approval stays off", async ({ page }) => {
 test("reply is copy-only and carries no prices", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   await page.goto("/");
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   const box = page.getByRole("textbox", { name: /Reply draft/ });
   await expect(box).toHaveValue(/55P6L hai aur showroom wala 55P7L/);
   await expect(box).not.toHaveValue(/Rs|PKR|\d{2},\d{3}/);
@@ -241,7 +241,7 @@ test("keyboard users can reach the example and see focus", async ({ page }) => {
   let reached = false;
   for (let i = 0; i < 8 && !reached; i++) {
     await page.keyboard.press("Tab");
-    reached = await page.getByRole("button", { name: /Run the example/ }).evaluate((el) => el === document.activeElement);
+    reached = await page.getByRole("button", { name: /^Run the example: / }).evaluate((el) => el === document.activeElement);
   }
   expect(reached).toBe(true);
 });
@@ -249,7 +249,7 @@ test("keyboard users can reach the example and see focus", async ({ page }) => {
 test("the join between displays states the verdict", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".join")).toHaveAttribute("data-join", "idle");
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   await expect(page.locator(".join")).toHaveAttribute("data-join", "different");
   await expect(page.locator(".join")).toHaveText("≠");
 });
@@ -257,7 +257,7 @@ test("the join between displays states the verdict", async ({ page }) => {
 test("manager summary is internal, sourced and copied as text", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
   await page.goto("/");
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   await page.getByRole("button", { name: "Copy summary for manager" }).click();
   await expect(page.getByRole("button", { name: "Summary copied" })).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -283,7 +283,7 @@ test("a failed check shows the error first and turns actions off", async ({ page
       ]),
     }),
   );
-  await page.getByRole("button", { name: /Run the example/ }).click();
+  await page.getByRole("button", { name: /^Run the example: / }).click();
   await expect(page.locator(".notice[role=alert]")).toContainText("Could not verify both TCL TV pages.");
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
   for (const b of await page.getByRole("button", { name: "Hold for manager" }).all()) await expect(b).toBeDisabled();
@@ -296,4 +296,22 @@ test("social card renders", async ({ page }) => {
   const res = await page.request.get(new URL(og!).pathname);
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/png");
+});
+
+test("hero reveal is described for screen readers and its button runs the example", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Would you match a Rs 37,000 difference\?/);
+  await expect(page.getByRole("img", { name: /customer's link is the TCL 55P6L/ })).toBeVisible();
+  await page.getByRole("button", { name: "Run the example", exact: true }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+});
+
+test("hero blob follows the pointer", async ({ page }) => {
+  await page.goto("/");
+  const svg = page.locator(".hero-svg");
+  const box = (await svg.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
+  await page.waitForTimeout(600);
+  const cx = Number(await svg.locator("mask circle").first().getAttribute("cx"));
+  expect(cx).toBeLessThan(1200 * 0.35);
 });
