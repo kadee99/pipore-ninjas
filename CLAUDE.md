@@ -1,5 +1,7 @@
 # Ahmad + Claude Code | Pipore Ninjas
 
+**Before each step** read [PROGRESS.md](PROGRESS.md) from the latest remote main, check recent commits, active branches, PRs, issues and comments, then reconcile any changes from Karem. After each authorized step, append the outcome, evidence and next owner to the shared log and verify the published update. If you cannot write, give Ahmad the entry to relay. See [AGENTS.md](AGENTS.md). The shared log tracks newer interface proposals and the five manual Olostep results.
+
 **Status on 12 December 2026 — planning only.** Karem paused development. Implementation needs a separate go-ahead. Read this file and [the Olostep guide](OLOSTEP.md), then give Ahmad a short briefing. Wait for explicit team approval to start. Until then, do not scaffold, edit, commit, install integrations, consume credits, deploy, contact anyone or post to social media. The proposed name and design can change.
 
 ## First response to Ahmad
@@ -16,7 +18,7 @@ We chose [Lahore Centre](https://www.lahorecentre.com/) because it publishes a [
 
 ### Rehearsal case with public sources
 
-These are reference observations for a replay, subject to change. They are not the output of a completed Olostep run. Start live cases from current product pages. All figures in PKR.
+Karem supplied manual Olostep Playground exports for all five pages. These reference observations can change. The full application has yet to be tested. Start live cases from current product pages. All figures in PKR.
 
 | Source | Model | Reference price | Why it matters |
 | --- | --- | ---: | --- |
@@ -37,12 +39,12 @@ A useful question for a real salesperson is “When a customer shows you a cheap
 | Ahmad Dayoub (@dayooubahmad-crypto) + Claude | Salesperson experience, local example data, responsive interface, accessible motion, review and reply flow, UI tests, demo recording | Client, styles, fixtures, browser tests, demo notes |
 | Both | Live challenge, independent source verification, README accuracy and submission check | Agree on shared files before editing |
 
-No framework has been finalized. Use one application in one repo. Agree on runtime, package manager, folder names and response shape before either side scaffolds. Karem creates one base, Ahmad starts from that commit. Suggested branches are `feat/investigation` and `feat/sales-desk`. Don't copy an unpublished local prototype into main without review.
+No framework has been finalized. Use one application in one repo. Agree on runtime, package manager, folder names and response shape before either side scaffolds. Karem creates one base, Ahmad starts from that commit. Suggested branches are `feat/intelligence` and `feat/experience`. Don't copy an unpublished local prototype into main without review.
 
 ### How to keep each other informed
 
-1. Check the latest main, open PRs and team messages at the start of a work session. Confirm the last agreed interface version, branch and files in scope. Preserve the other person's uncommitted work.
-2. After approval, use one shared GitHub issue for status and one PR per workstream. Put changes to field names, units or event semantics in the issue first, with a sample payload and migration note. Both sides acknowledge before depending on them.
+1. Read the latest main, PROGRESS.md, relevant issues, open PRs and team messages before each step. Confirm the last agreed interface version, branch and files in scope. Preserve the other person's uncommitted work.
+2. Keep PROGRESS.md as the shared record. After approval, use one issue for contract discussion and one PR per workstream. Put changes to field names, units or event semantics in the issue first, with a sample payload and migration note. Both sides acknowledge before depending on them.
 3. At each working milestone or blocker, send a compact update through the agreed team channel. No automatic public posts. Never include personal contact details, keys, browser sessions, buyer data, internal margin figures or full provider responses.
 4. Request cross-review with a reproducible example, test result and one known limitation. Integrate a small end-to-end case early. Do not wait until the video to connect the UI and server.
 

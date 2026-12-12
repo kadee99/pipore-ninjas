@@ -4,6 +4,8 @@
 
 Karem Azzam and Ahmad Dayoub are exploring a sales assistant for a Lahore electronics store. When someone brings a cheaper listing, can the salesperson verify the exact model and find a fair offer while the customer waits?
 
+**Start here → [Shared progress and next steps](PROGRESS.md)** · [Working agreement](AGENTS.md)
+
 **Planning stage.** This repository contains the team handoff. The working title is MatchKaro. No application or live integration is included yet.
 
 | Start here | Contents |
@@ -23,9 +25,9 @@ claude
 
 If already cloned, check your working tree and use the latest main branch. In Claude Code, use `/memory` to check that the root instructions are loaded. Paste this request to start.
 
-> Read CLAUDE.md and OLOSTEP.md in full. Confirm which commit you read. Brief Ahmad on the business problem, the two possible offers, his responsibilities, and what needs to be agreed with Karem. Stay in planning mode. Do not edit files, connect accounts or spend credits.
+> Read the latest PROGRESS.md, AGENTS.md, CLAUDE.md and OLOSTEP.md in full. Confirm which commit you read. Brief Ahmad on the business problem, the two possible offers, his responsibilities, and what needs to be agreed with Karem. Stay in planning mode. Do not edit files, connect accounts or spend credits.
 
-For a chat-only client, open the two linked Markdown files and attach their contents if GitHub access is unavailable. Reading a local checkout requires no repository settings access or Olostep key.
+For a chat-only client, open the linked Markdown files and attach their contents if GitHub access is unavailable. Reading a local checkout requires no repository settings access or Olostep key.
 
 ## Proposed Olostep role
 
