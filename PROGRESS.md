@@ -208,3 +208,9 @@ Karem wants both remaining promotional balances used for useful market research.
 The goal is to use both remaining promotional balances on distinct, useful comparisons. See [docs/market.md](docs/market.md). The separate CLI has a balance check, one 70-credit estimated pilot per checkout, explicit continuation limit, private ledger and independent store baselines. No automatic top-ups. Confirm promotional credits only and auto-refill off before opting in. A shortfall in useful leads or ambiguous billing stops work even if credits remain.
 
 The first synthetic resume tests exposed a repeat pilot and incorrect assumptions about the two retailer counts. Blocked second pilots and tested separate budgets. All four offline market tests and 21 existing unit tests passed. No provider requests from Codex. Real pilot results, coverage and end balances are pending. Keep private reports local. Ahmad and Karem should coordinate via #1 and avoid duplicate cases.
+
+### 12 Dec · Balance check correction for both accounts
+
+Karem reported a generic refusal on the read-only balance command. The original guard rejected any subscription object. Olostep documents SUB_BASE as its no-subscription fallback. This could explain the refusal, though the prior output cannot identify the exact field. The new guard accepts that fallback and reports credit validity, permission and plan separately. It still blocks non-base plans, unrecognized plan objects and invalid balances. All nine offline market tests passed. No provider calls by Codex.
+
+Both operators should pull main and rerun only the balance command first. Confirm the dashboard independently, including promotional credit and auto-refill status. Follow [the pilot guide](docs/market.md) only if checks pass. Do not share private billing data.
