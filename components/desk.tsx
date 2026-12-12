@@ -9,7 +9,7 @@ import { Trace } from "./trace";
 import { Reply } from "./reply";
 import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
-import { pkt } from "./format";
+import { liveOffText, pkt } from "./format";
 import { announce } from "./summary";
 import { TvHero } from "./tv-hero";
 import { useScanReveal } from "./reveal";
@@ -179,6 +179,8 @@ export function Desk() {
     } finally {
       inFlight.current = false;
       setBusyAction(null);
+      // A recheck spends from the local budget: refresh what the server allows next.
+      if (kind === "recheck") fetchEstimate().then(setEstimate);
     }
   }, [result, caseId, busyAction, phase]);
 
@@ -197,6 +199,31 @@ export function Desk() {
 
   useScanReveal([result?.caseId, result?.resultVersion, phase]);
 
+  // The hero fills the space under the sticky mode banner, whatever its wrapped height.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".shell > .banner");
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--banner-h", el.offsetHeight + "px");
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    set();
+    return () => ro.disconnect();
+  }, []);
+
+  // While the TV hero fills the screen, the phone trace bar steps aside so it never covers the
+  // hero buttons. It comes back as soon as the page sheet rises into view.
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const [onHero, setOnHero] = useState(true);
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnHero(!e.isIntersecting && e.boundingClientRect.top > 0), {
+      rootMargin: "0px 0px -30% 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const shownMode: Mode = phase === "idle" ? mode : runMode;
   const provenance =
     result?.provenance ?? (shownMode === "replay" ? (phase === "idle" ? "illustrative" : (runReplay?.provenance ?? "illustrative")) : null);
@@ -204,7 +231,7 @@ export function Desk() {
   const running = phase === "running" || phase === "recovering";
 
   return (
-    <div className="shell" data-mode={shownMode}>
+    <div className="shell" data-mode={shownMode} data-hero={(onHero && !running) || undefined}>
       <ModeBanner mode={shownMode} provenance={provenance} capturedAt={capturedAt} />
 
       <TvHero
@@ -221,13 +248,15 @@ export function Desk() {
         }}
       />
 
+      {/* The page rises over the TV as a sheet, led by the same amber scan line the TV uses. */}
+      <div className="sheet" ref={sheetRef}>
       <div className="layout">
         <main className="main" id="main">
           <section className="intro" aria-labelledby="ask">
-            <h2 id="ask" className="ask" data-reveal="">
+            <h2 id="ask" className="ask">
               What did the customer show you?
             </h2>
-            <p className="lede" data-reveal="">
+            <p className="lede">
               Paste our listing and the customer&apos;s link. MatchKaro reads both pages with Olostep, checks whether it is
               the same TV and lays out the honest ways to keep the sale.
             </p>
@@ -243,7 +272,14 @@ export function Desk() {
 
           <div ref={verdictRef} className="verdict-anchor">
             <Notice phase={phase} error={error} onReset={reset} />
-            <Verdict result={result} phase={phase} events={events} hosts={hosts} onEvidence={setDrawer} />
+            <Verdict
+              result={result}
+              phase={phase}
+              events={events}
+              hosts={hosts}
+              onEvidence={setDrawer}
+              onAllEvidence={() => setDrawer("all")}
+            />
           </div>
 
           {result && result.paths.length > 0 && (
@@ -252,6 +288,7 @@ export function Desk() {
               busyAction={busyAction}
               actionError={actionError}
               maxCredits={estimate?.maxCredits ?? null}
+              liveOff={liveOffText(estimate)}
               readOnly={phase !== "done"}
               onHold={hold}
               onRecheck={recheck}
@@ -275,6 +312,7 @@ export function Desk() {
           capturedAt={capturedAt}
           onEvidence={setDrawer}
         />
+      </div>
       </div>
 
       <footer className="foot">

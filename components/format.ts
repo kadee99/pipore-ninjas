@@ -1,4 +1,5 @@
 import type { Offer, Tool, Stage } from "@/shared/contract";
+import type { Estimate } from "./api";
 
 export const pkr = (n: number) => "Rs " + n.toLocaleString("en-US");
 
@@ -35,12 +36,12 @@ export const priceKindText: Record<NonNullable<Offer["priceKind"]["value"]>, str
 };
 
 export const toolText: Record<Tool, string> = {
-  scrape: "Read page",
-  structured_scrape: "Read product details",
-  search: "Search the web",
-  map: "Scan store catalogue",
-  answers: "Research specifications",
-  policy: "Read price-match policy",
+  scrape: "Read the page",
+  structured_scrape: "Read model, price and stock",
+  search: "Search other retailers",
+  map: "Scan the store catalogue",
+  answers: "Look up specifications",
+  policy: "Read the price-match policy",
   fixture: "Saved example",
 };
 
@@ -69,3 +70,12 @@ export const fieldText: Record<string, string> = {
 
 export const fieldLabel = (field: string) =>
   fieldText[field] ?? (field.startsWith("policy.") ? "Store policy" : field);
+
+/** Plain reason shown wherever live checks are unavailable. Never suggests working around a limit. */
+export function liveOffText(estimate: Estimate | null | undefined) {
+  if (estimate === null) return "Live availability could not be confirmed, so only the example is offered.";
+  if (!estimate || estimate.liveEnabled) return null;
+  if (estimate.code === "quota_exhausted")
+    return `Live checks are paused: this server's local budget can't cover another check of up to ${estimate.maxCredits} credits. No new Olostep calls were made.`;
+  return "Live checks are off on this server. They run only on the team's machine with Olostep set up.";
+}
