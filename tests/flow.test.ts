@@ -133,3 +133,20 @@ test("hosted, cross-origin and insufficient budget are disabled", async () => {
   vi.stubEnv("MATCHKARO_CREDIT_LIMIT", "1");
   expect((await submit(request(cookie))).status).toBe(403);
 });
+
+test("live is enabled for 127.0.0.1 and localhost, never for a foreign host", () => {
+  vi.stubEnv("OLOSTEP_API_KEY", "mock");
+  vi.stubEnv("MATCHKARO_LIVE", "1");
+  vi.stubEnv("MATCHKARO_CREDIT_LIMIT", "500");
+  vi.stubEnv("VERCEL", "");
+  const live = async (url: string, headers: Record<string, string>) =>
+    (await estimate(new Request(url, { headers })).json()).liveEnabled;
+  // Next.js can report req.url as localhost while the browser used 127.0.0.1.
+  return Promise.all([
+    expect(live("http://localhost:3000/api/estimate", { host: "127.0.0.1:3000" })).resolves.toBe(true),
+    expect(live("http://localhost:3000/api/estimate", { host: "localhost:3000" })).resolves.toBe(true),
+    expect(live("http://localhost:3000/api/estimate", { host: "evil.example:3000" })).resolves.toBe(false),
+    expect(live("http://localhost:3000/api/estimate", { host: "127.0.0.1:3000", origin: "https://evil.example" })).resolves.toBe(false),
+    expect(live("http://localhost:3000/api/estimate", { host: "127.0.0.1:3000", origin: "null" })).resolves.toBe(false),
+  ]);
+});
