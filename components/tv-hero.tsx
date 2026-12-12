@@ -48,6 +48,9 @@ export function TvHero({ onExample, onCheck, busy }: Props) {
     <section className="tv" ref={section} aria-labelledby="hero-title" data-failed={failed || undefined}>
       <div className="tv-sticky">
         <div className="tv-canvas" ref={host} aria-hidden="true" />
+        <div className="tv-standby" aria-hidden="true">
+          <span />
+        </div>
         <div className="tv-overlay" ref={copy}>
         <header className="tv-top">
           <a className="wordmark" href="/" aria-label="MatchKaro home">
@@ -132,6 +135,20 @@ function mount(
   );
   back.position.z = -0.08;
   tv.add(back);
+
+  // Slim stand: a neck and a low oval-ish base, same finish as the body.
+  const standMat = new THREE.MeshPhysicalMaterial({ color: 0x15191b, metalness: 0.85, roughness: 0.28, clearcoat: 0.6, envMapIntensity: 1 });
+  const neck = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.66, 0.07, 4, 0.03), standMat);
+  neck.position.set(0, -SCREEN.h / 2 - 0.33, -0.05);
+  tv.add(neck);
+  const base = new THREE.Mesh(new RoundedBoxGeometry(1.15, 0.045, 0.5, 4, 0.02), standMat);
+  base.position.set(0, -SCREEN.h / 2 - 0.66, -0.05);
+  tv.add(base);
+
+  // Power LED on the bottom bezel: blinks on standby, steady once on.
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.012, 16), new THREE.MeshBasicMaterial({ color: 0xffb020, toneMapped: false }));
+  led.position.set(SCREEN.w / 2 - 0.12, -SCREEN.h / 2 - 0.026, 0.0425);
+  tv.add(led);
 
   // Screen content is a live canvas.
   const canvas = document.createElement("canvas");
@@ -251,6 +268,10 @@ function mount(
 
   const start = performance.now();
   const smooth = { p: 0, x: 0, y: 0 };
+  // Adaptive quality: if the first second runs slowly, drop to a 1x pixel ratio once.
+  let sampled = 0,
+    sampledTime = 0,
+    degraded = false;
   const pink = new THREE.Color("#ff3d6e");
   const amber = new THREE.Color("#ffb020");
 
@@ -266,7 +287,19 @@ function mount(
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
     const k = (rate: number) => 1 - Math.exp(-dt * rate);
-    const t = reduce ? 7.5 : (now - start) / 1000;
+    const since = (now - start) / 1000;
+    // Switch-on: a CRT-style line opens into the picture, then the story loop starts.
+    const on = reduce ? 1 : ease(clamp((since - 0.35) / 0.9));
+    const t = reduce ? 7.5 : Math.max(0, since - 1.2);
+    if (!degraded && !reduce) {
+      sampled++;
+      sampledTime += dt;
+      if (sampled === 45 && sampledTime / sampled > 0.034 && renderer.getPixelRatio() > 1) {
+        renderer.setPixelRatio(1);
+        resize();
+        degraded = true;
+      } else if (sampled > 45) degraded = true;
+    }
     smooth.p += (progress() - smooth.p) * (reduce ? 1 : k(7));
     smooth.x += (pointer.x - smooth.x) * k(3);
     smooth.y += (pointer.y - smooth.y) * k(3);
@@ -274,16 +307,19 @@ function mount(
     const settle = 1 - dive;
 
     // Screen content, then the screen fades to the page colour as we arrive.
-    const verdict = draw(t % LOOP, clamp((smooth.p - 0.62) / 0.26));
+    const verdict = draw(t % LOOP, clamp((smooth.p - 0.62) / 0.26), on);
     screenTex.needsUpdate = true;
     glowMat.color.copy(amber).lerp(pink, verdict * 0.85);
+    glowMat.opacity = 0.55 * on;
+    (pool.material as import("three").MeshBasicMaterial).opacity = 0.32 * on;
+    (led.material as import("three").MeshBasicMaterial).color.setHex(on < 1 && Math.floor(since * 2.4) % 2 ? 0x3a2a08 : 0xffb020);
     (pool.material as import("three").MeshBasicMaterial).color.copy(glowMat.color);
 
     // TV idles: slow turn, gentle bob, leaning towards the pointer. All of it settles during the dive.
     const motion = reduce ? 0 : 1;
     tv.rotation.y = (Math.sin(t * 0.32) * 0.34 * motion + smooth.x * 0.16 - (portrait ? 0 : 0.22)) * settle;
     tv.rotation.x = (Math.sin(t * 0.23) * 0.05 * motion + smooth.y * 0.07 + 0.03) * settle;
-    tv.position.y = Math.sin(t * 0.7) * 0.06 * motion * settle;
+    tv.position.y = Math.sin(t * 0.7) * 0.035 * motion * settle;
     shadow.scale.setScalar(1 - tv.position.y * 0.8);
 
     // Camera: TV sits right of the headline on wide screens, above it on phones, then dives in.
@@ -291,7 +327,7 @@ function mount(
     const far = portrait ? Math.max(8.5, (SCREEN.w * 1.25) / (2 * tan * camera.aspect)) : 8.3;
     const offsetX = portrait ? 0 : -1.5;
     const offsetY = portrait ? -0.95 : 0.12;
-    camera.position.set(offsetX * settle, (offsetY + 0.3) * settle, THREE.MathUtils.lerp(far, 0.0415 + diveDistance, dive));
+    camera.position.set(offsetX * settle, (offsetY + 0.3) * settle, THREE.MathUtils.lerp(far + 1.1 * (1 - on), 0.0415 + diveDistance, dive));
     camera.lookAt(offsetX * settle, offsetY * settle, 0);
 
     if (copyEl) {
@@ -303,6 +339,7 @@ function mount(
     if (fadeEl) fadeEl.style.opacity = String(clamp((smooth.p - 0.86) / 0.12));
 
     renderer.render(scene, camera);
+    if (!sectionEl.dataset.ready) sectionEl.dataset.ready = "1";
   };
   raf = requestAnimationFrame(frame);
 
@@ -349,7 +386,7 @@ function makeScreen(ctx: CanvasRenderingContext2D, w: number, h: number, family:
     ctx.roundRect(X(x), X(y), X(rw), X(rh), X(r));
   }
 
-  return (t: number, toPage: number) => {
+  return (t: number, toPage: number, on = 1) => {
     // Timeline: listing (0–2.6), scan (2.6–5.6), boxes hold, verdict (6.4–10.2), reset.
     const scan = span(t, 2.6, 5.6);
     const boxes = span(t, 3.4, 3.8) * (1 - span(t, 10.2, 10.8));
@@ -501,6 +538,23 @@ function makeScreen(ctx: CanvasRenderingContext2D, w: number, h: number, family:
       ctx.fillStyle = "#8fa39a";
       ctx.font = font(500, 26);
       ctx.fillText("Two honest ways to keep the sale are ready.", X(70), X(top + 328));
+    }
+
+    // Switching on: black glass with a bright line that opens into the picture.
+    if (on < 1) {
+      const band = Math.max(2, h * Math.pow(on, 1.6));
+      const top = (h - band) / 2;
+      ctx.fillStyle = "#050807";
+      ctx.fillRect(0, 0, w, top);
+      ctx.fillRect(0, top + band, w, h - top - band);
+      if (on < 0.35) {
+        const line = ctx.createLinearGradient(0, 0, w, 0);
+        line.addColorStop(0, "rgba(255,255,255,0)");
+        line.addColorStop(0.5, `rgba(255,255,255,${0.9 - on * 2})`);
+        line.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = line;
+        ctx.fillRect(0, h / 2 - X(3), w, X(6));
+      }
     }
 
     // Arriving: the screen becomes the page.

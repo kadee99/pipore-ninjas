@@ -316,3 +316,16 @@ test("scrolling dives into the screen and lands on the check tool", async ({ pag
   await page.evaluate((y) => scrollTo(0, y + Math.round(innerHeight * 0.6)), total);
   await expect(page.getByRole("heading", { name: "What did the customer show you?" })).toBeInViewport();
 });
+
+test("the TV switches on from standby and sections scan in when reached", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 15000 });
+  const ask = page.getByRole("heading", { name: "What did the customer show you?" });
+  await ask.scrollIntoViewIfNeeded();
+  await expect(ask).toHaveClass(/\bin\b/);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  // With reduced motion nothing is clipped: the heading is shown without the scan.
+  const clip = await page.getByRole("heading", { name: "What did the customer show you?" }).evaluate((el) => getComputedStyle(el).clipPath);
+  expect(clip).toBe("none");
+});

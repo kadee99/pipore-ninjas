@@ -12,6 +12,7 @@ import { Notice } from "./notice";
 import { pkt } from "./format";
 import { announce } from "./summary";
 import { TvHero } from "./tv-hero";
+import { useScanReveal } from "./reveal";
 import { Logo } from "./logo";
 
 export type Phase = "idle" | "running" | "recovering" | "done" | "failed" | "expired";
@@ -178,6 +179,8 @@ export function Desk() {
     setActionError(null);
   };
 
+  useScanReveal([result?.caseId, result?.resultVersion, phase]);
+
   const shownMode: Mode = phase === "idle" ? mode : runMode;
   const provenance =
     result?.provenance ?? (shownMode === "replay" ? (phase === "idle" ? "illustrative" : (runReplay?.provenance ?? "illustrative")) : null);
@@ -205,8 +208,10 @@ export function Desk() {
       <div className="layout">
         <main className="main" id="main">
           <section className="intro" aria-labelledby="ask">
-            <h2 id="ask" className="ask">What did the customer show you?</h2>
-            <p className="lede">
+            <h2 id="ask" className="ask" data-reveal="">
+              What did the customer show you?
+            </h2>
+            <p className="lede" data-reveal="">
               Paste our listing and the customer&apos;s link. MatchKaro reads both pages with Olostep, checks whether it is
               the same TV and lays out the honest ways to keep the sale.
             </p>
@@ -259,7 +264,7 @@ export function Desk() {
       <footer className="foot">
         <div className="foot-inner">
           <Logo className="foot-logo" />
-          <p className="foot-line">
+          <p className="foot-line" data-reveal="">
             Check the digit before you match the price.
           </p>
           <div className="foot-meta">

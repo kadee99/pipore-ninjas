@@ -21,7 +21,7 @@ export function Paths({ result, busyAction, actionError, maxCredits, readOnly = 
   const live = result.mode === "live";
   return (
     <section className="paths" aria-labelledby="paths-title">
-      <div className="section-head">
+      <div className="section-head" data-reveal="">
         <h2 id="paths-title">{result.paths.length > 1 ? "Two honest ways to keep the sale" : "How to keep the sale"}</h2>
         <p>
           Each option compares the same TV at two sellers. No discount is approved here. A manager decides once the open
@@ -88,7 +88,7 @@ function PathView({
       : `The customer's budget points to the ${model}. We sell it too, at our own price.`;
 
   return (
-    <article className="path" data-kind={path.kind} data-decision={path.decision} aria-labelledby={path.id + "-t"}>
+    <article className="path" data-kind={path.kind} data-decision={path.decision} aria-labelledby={path.id + "-t"} data-reveal="">
       <h3 id={path.id + "-t"}>{title}</h3>
       <p className="path-sub">{sub}</p>
 

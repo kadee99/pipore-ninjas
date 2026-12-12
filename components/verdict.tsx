@@ -101,7 +101,7 @@ function readText(e: ToolEvent) {
 
 function Facts({ who, offer: o, onEvidence }: { who: string; offer: Offer; onEvidence: (ids: string[]) => void }) {
   return (
-    <article className="facts" aria-label={`${who}, ${o.seller}`}>
+    <article className="facts" aria-label={`${who}, ${o.seller}`} data-reveal="">
       <p className="facts-who">
         {who}, <a href={o.sourceUrl} target="_blank" rel="noopener noreferrer">{o.seller}<span className="sr-only"> (opens source page)</span></a>
       </p>
@@ -151,7 +151,7 @@ function Explanation({ result }: { result: CaseResult }) {
   if (result.identity === "different" && d) {
     const i = d.diffIndexes;
     return (
-      <div className="explain" data-tone="different">
+      <div className="explain" data-tone="different" data-reveal="">
         <p className="explain-head">Different TV.</p>
         <p className="explain-diff">
           {i.length === 1 ? (
@@ -179,13 +179,13 @@ function Explanation({ result }: { result: CaseResult }) {
   }
   if (result.identity === "same")
     return (
-      <div className="explain" data-tone="same">
+      <div className="explain" data-tone="same" data-reveal="">
         <p className="explain-head">Same model.</p>
         <p className="explain-body">Before any price match, the store policy conditions below need checking.</p>
       </div>
     );
   return (
-    <div className="explain" data-tone="unknown">
+    <div className="explain" data-tone="unknown" data-reveal="">
       <p className="explain-head">Model not confirmed.</p>
       <p className="explain-body">Ask the customer for the full model code or a direct product link, then check again.</p>
     </div>
