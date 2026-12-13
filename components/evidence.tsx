@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { CaseResult } from "@/shared/contract";
 import { fieldLabel, pkt, toolText } from "./format";
+import { MarkedCode } from "./olostep-read";
 
 export function SourceButton({ ids, onOpen, what }: { ids: string[]; onOpen: (ids: string[]) => void; what: string }) {
   if (!ids.length) return null;
@@ -26,6 +27,16 @@ function quotes(list: Fact[]) {
     out.set(k, q);
   }
   return [...out.values()];
+}
+
+/** In a quote, the two model codes carry the amber mark on the character that differs. */
+function markCodes(text: string, diff: CaseResult["modelDiff"] | null): ReactNode {
+  if (!diff || !diff.diffIndexes.length) return text;
+  const codes = [diff.store, diff.competitor].filter(Boolean);
+  const re = new RegExp("(" + codes.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  return text.split(re).map((part, i) =>
+    codes.some((c) => c.toLowerCase() === part.toLowerCase()) ? <MarkedCode key={i} code={part} marks={diff.diffIndexes} /> : part,
+  );
 }
 
 type Props = { result: CaseResult | null; open: string[] | "all" | null; onClose: () => void; onShowAll: () => void };
@@ -79,7 +90,7 @@ export function EvidenceDrawer({ result, open, onClose, onShowAll }: Props) {
                 {quotes(list).map((q) => (
                   <li key={q.ids.join(" ")} className="ev">
                     <p className="ev-field">{q.fields.join(" · ")}</p>
-                    <blockquote>{q.excerpt}</blockquote>
+                    <blockquote>{markCodes(q.excerpt, result?.modelDiff ?? null)}</blockquote>
                     <p className="ev-meta">
                       {q.capturedAt ? `Captured ${pkt(q.capturedAt)}` : "Capture time not recorded"}. {toolText[q.tool]}.{" "}
                       <a href={q.sourceUrl} target="_blank" rel="noopener noreferrer">

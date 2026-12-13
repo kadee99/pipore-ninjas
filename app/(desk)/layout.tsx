@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/styles/desk.css";
-import { Motion } from "@/components/motion";
 
 // Bricolage Grotesque, self-hosted (SIL OFL, see ./fonts/OFL.txt). Falls back to system fonts.
 const sans = localFont({
@@ -34,7 +33,6 @@ export default function DeskLayout({ children }: { children: ReactNode }) {
   return (
     <div className={sans.variable + " desk"}>
       {children}
-      <Motion />
     </div>
   );
 }

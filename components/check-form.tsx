@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import { productUrl, retailers, type CaseInput } from "@/shared/contract";
 import type { Estimate, Replay } from "./api";
-import { liveOffText } from "./format";
+import { liveOffText, pkt } from "./format";
 import type { Mode } from "./desk";
 
 type Props = {
@@ -54,16 +54,47 @@ function ExampleForm({
   return (
     <div className="example">
       {list.length > 1 && (
-        <label className="field">
-          <span>Example case</span>
-          <select value={current?.id} onChange={(e) => setPicked(e.target.value)} disabled={disabled}>
-            {list.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.title}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div
+          className="tickets"
+          role="radiogroup"
+          aria-label="Example case"
+          onKeyDown={(e) => {
+            const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+            if (!step || !current) return;
+            e.preventDefault();
+            const next = list[(list.indexOf(current) + step + list.length) % list.length];
+            setPicked(next.id);
+            (e.currentTarget.querySelector(`[data-id="${next.id}"]`) as HTMLElement | null)?.focus();
+          }}
+        >
+          {list.map((r) => {
+            const on = r.id === current?.id;
+            const name = r.title.replace(/^TCL /, "").replace(/ \(recorded\)$/, "");
+            return (
+              <button
+                key={r.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-label={r.title}
+                tabIndex={on ? 0 : -1}
+                data-id={r.id}
+                className="ticket"
+                data-kind={r.provenance}
+                disabled={disabled}
+                onClick={() => setPicked(r.id)}
+              >
+                <span className="ticket-k">
+                  {r.provenance === "recorded" && r.capturedAt ? `Recorded ${pkt(r.capturedAt)}` : "Saved example"}
+                </span>
+                <span className="ticket-v">{name}</span>
+                <span className="ticket-n">
+                  {r.provenance === "recorded" ? "Real Olostep run, replayed. No new credits." : "Saved observations. No Olostep calls."}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       )}
       <button
         type="button"

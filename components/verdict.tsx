@@ -5,6 +5,7 @@ import { SegmentDisplay, type SegmentState } from "./segment";
 import { authText, pkr, pkt, priceKindText, seconds, stockText } from "./format";
 import type { Phase } from "./desk";
 import { SourceButton } from "./evidence";
+import { OlostepRead } from "./olostep-read";
 
 type Props = {
   result: CaseResult | null;
@@ -86,6 +87,7 @@ export function Verdict({ result, phase, events, hosts, onEvidence, onAllEvidenc
 
       {result && <Explanation result={result} />}
       {result && <NextSteps result={result} onAllEvidence={onAllEvidence} />}
+      {result && <OlostepRead result={result} onEvidence={onEvidence} />}
 
       {result && (
         <div className="details">

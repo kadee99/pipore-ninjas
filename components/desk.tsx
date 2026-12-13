@@ -12,8 +12,7 @@ import { EvidenceDrawer } from "./evidence";
 import { Notice } from "./notice";
 import { liveOffText, pkt } from "./format";
 import { announce } from "./summary";
-import { TvHero } from "./tv-hero";
-import { Story } from "./story";
+import { Poster } from "./poster";
 import { useScanReveal } from "./reveal";
 import { Logo } from "./logo";
 
@@ -236,7 +235,7 @@ export function Desk() {
     <div className="shell" data-mode={shownMode} data-hero={(onHero && !running) || undefined}>
       <ModeBanner mode={shownMode} provenance={provenance} capturedAt={capturedAt} />
 
-      <TvHero
+      <Poster
         busy={running || !!busyAction}
         onExample={() => {
           const id = replays?.[0]?.id;
@@ -320,8 +319,6 @@ export function Desk() {
         />
       </div>
       </div>
-
-      <Story />
 
       <footer className="foot">
         <div className="foot-inner">

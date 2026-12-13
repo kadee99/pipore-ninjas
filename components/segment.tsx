@@ -57,16 +57,22 @@ export function segmentMarkup(code: string, against: string, diffIndexes: number
         if (diff && !on && there) return `<polygon points="${SHAPES[sg]}" fill="none" stroke="${colors.miss}" stroke-width="1.6" stroke-dasharray="3.5 3"/>`;
         return `<polygon points="${SHAPES[sg]}" fill="${on ? colors.on : colors.off}"/>`;
       }).join("");
-      const mark = diff ? `<rect x="6" y="${H + 9}" width="${W - 12}" height="4.5" rx="2.25" fill="${colors.miss}"/>` : "";
+      const mark = diff ? `<path d="${MARK}" fill="none" stroke="${colors.on}" stroke-width="2.4" stroke-linecap="square"/>` : "";
       return `<g transform="translate(${i * (W + gap) + 8} 0)">${mark}${polys}</g>`;
     })
     .join("");
   return {
-    width: width + 12,
-    height: H + 22,
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -4 ${width + 12} ${H + 22}"><g transform="skewX(-7)">${cells}</g></svg>`,
+    width: width + 32,
+    height: H + 32,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -14 ${width + 32} ${H + 32}"><g transform="skewX(-7)">${cells}</g></svg>`,
   };
 }
+
+// Amber corner marks around a disputed character: the same mark as the opening poster.
+const MARK = (() => {
+  const x = -7, y = -6, w = W + 14, h = H + 12, l = 13;
+  return `M${x} ${y + l}V${y}H${x + l} M${x + w - l} ${y}H${x + w}V${y + l} M${x + w} ${y + h - l}V${y + h}H${x + w - l} M${x + l} ${y + h}H${x}V${y + h - l}`;
+})();
 
 export type SegmentState = "idle" | "waiting" | "lit";
 
@@ -110,7 +116,7 @@ export function SegmentDisplay({ code, against, diffIndexes = [], state, cells =
           }
           return (
             <g key={i} transform={`translate(${x} 0)`} style={{ ["--i" as string]: i }} className="seg-cell" data-diff={isDiff || undefined}>
-              {state === "lit" && isDiff && <rect className="seg-mark" x={6} y={H + 9} width={W - 12} height={4.5} rx={2.25} />}
+              {state === "lit" && isDiff && <path className="seg-mark" d={MARK} />}
               {ALL.map((s) => {
                 const on = state === "lit" && code ? segs.includes(s) : false;
                 let kind = on ? "on" : "off";

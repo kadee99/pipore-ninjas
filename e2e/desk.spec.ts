@@ -298,21 +298,17 @@ test("social card renders", async ({ page }) => {
   expect(res.headers()["content-type"]).toContain("image/png");
 });
 
-test("showroom TV hero: headline, honest description, and its button runs the example", async ({ page }) => {
+test("poster hero: headline, honest description, and its button runs the example", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Would you match a Rs 37,000 difference\?/);
-  await expect(page.locator(".tv .sr-only")).toContainText("our showroom TV is the 55P7L");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/One digit\.\s*Rs 37,000/);
+  await expect(page.locator(".pz .sr-only")).toContainText("the fourth character does not: 7 against 6");
   await page.getByRole("button", { name: "Run the example", exact: true }).click();
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
 });
 
-/** Jump to a scroll position the way page code would: through the smooth scroller when it runs. */
+/** Jump straight to a scroll position. */
 async function jump(page: Page, y: number) {
-  await page.evaluate((y) => {
-    const smooth = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
-    if (smooth) smooth.scrollTo(y, { immediate: true, force: true });
-    else scrollTo(0, y);
-  }, y);
+  await page.evaluate((y) => scrollTo(0, y), y);
   await page.waitForTimeout(50);
 }
 
@@ -338,14 +334,14 @@ for (const vp of [
   { name: "desktop", width: 1440, height: 900 },
   { name: "phone", width: 390, height: 844 },
 ]) {
-  test(`scrolling through the TV never shows a blank screen (${vp.name})`, async ({ page }) => {
+  test(`scrolling through the poster never shows a blank screen (${vp.name})`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize(vp);
     await page.goto("/");
-    await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
+    await expect(page.locator(".pz")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
     const total = await page.evaluate(() => {
-      const tv = document.querySelector<HTMLElement>(".tv")!;
-      return tv.offsetHeight - tv.querySelector<HTMLElement>(".tv-sticky")!.offsetHeight;
+      const tv = document.querySelector<HTMLElement>(".pz")!;
+      return tv.offsetHeight - tv.querySelector<HTMLElement>(".pz-pin")!.offsetHeight;
     });
     await page.mouse.move(vp.width / 2, vp.height / 2);
     // Ordinary wheel steps from the hero to just past the pin release.
@@ -364,19 +360,19 @@ for (const vp of [
 
 test("a fast fling lands on content, not an empty frame", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
+  await expect(page.locator(".pz")).toHaveAttribute("data-ready", "1", { timeout: 20000 });
   await page.mouse.move(700, 450);
   for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 900);
   await page.waitForTimeout(900);
   expect(await pageColourShare(page)).toBeLessThan(0.85);
   // The page sheet covers the TV exactly when the pin releases: no gap above it.
   await jump(page, await page.evaluate(() => {
-    const tv = document.querySelector<HTMLElement>(".tv")!;
-    return tv.offsetHeight - tv.querySelector<HTMLElement>(".tv-sticky")!.offsetHeight;
+    const tv = document.querySelector<HTMLElement>(".pz")!;
+    return tv.offsetHeight - tv.querySelector<HTMLElement>(".pz-pin")!.offsetHeight;
   }));
   const gap = await page.evaluate(() => {
-    const tv = document.querySelector<HTMLElement>(".tv")!;
-    const pin = tv.querySelector<HTMLElement>(".tv-sticky")!;
+    const tv = document.querySelector<HTMLElement>(".pz")!;
+    const pin = tv.querySelector<HTMLElement>(".pz-pin")!;
     const sheet = document.querySelector(".sheet")!.getBoundingClientRect();
     return { top: sheet.top - pin.getBoundingClientRect().top, below: pin.getBoundingClientRect().bottom - sheet.bottom };
   });
@@ -396,15 +392,18 @@ test("reduced motion: still hero, page in normal flow, nothing pinned", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const layout = await page.evaluate(() => ({
-    pin: getComputedStyle(document.querySelector(".tv-sticky")!).position,
+    pin: getComputedStyle(document.querySelector(".pz-pin")!).position,
     overlap: getComputedStyle(document.querySelector(".sheet")!).marginTop,
   }));
   expect(layout).toEqual({ pin: "relative", overlap: "0px" });
+  // The labels are shown in registration, with the explanation, without any scrolling.
+  await expect(page.locator(".pz")).toHaveAttribute("data-state", "registered");
+  await expect(page.locator(".pz-after")).toBeVisible();
   await page.getByRole("heading", { name: "What did the customer show you?" }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: /^Run the example: / })).toBeVisible();
 });
 
-test("without WebGL the hero shows a still TV and the page stays usable", async ({ page }) => {
+test("the poster needs no WebGL: with it blocked, the first frame is complete", async ({ page }) => {
   await page.addInitScript(() => {
     type Get = (this: HTMLCanvasElement, type: string, ...rest: unknown[]) => unknown;
     const get = HTMLCanvasElement.prototype.getContext as unknown as Get;
@@ -414,11 +413,28 @@ test("without WebGL the hero shows a still TV and the page stays usable", async 
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { value: stub });
   });
   await page.goto("/");
-  await expect(page.locator(".tv")).toHaveAttribute("data-failed", "true");
-  await expect(page.locator(".tv-still canvas")).toBeVisible();
+  await expect(page.locator(".pz-led")).toBeVisible();
+  await expect(page.locator(".pz-print")).toBeVisible();
   await expect(page.getByRole("button", { name: "Run the example", exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Run the example", exact: true }).click();
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+});
+
+test("scrolling lays their label over ours and scrolling back lifts it off", async ({ page }) => {
+  await page.goto("/");
+  const pz = page.locator(".pz");
+  await expect(pz).toHaveAttribute("data-state", "rest");
+  // The disputed column is marked before anything is explained.
+  await expect(page.locator(".pz-led .pz-mark")).toBeVisible();
+  await expect(page.locator(".pz-before")).toBeVisible();
+  await jump(page, 0.6 * 900);
+  await expect(pz).toHaveAttribute("data-state", "registered");
+  await expect(page.locator(".pz-after")).toHaveText(/55P and L line up\. The 7 and the 6 do not/);
+  // Four segments printed on their label are dark on our screen: d, e, f and g of the 6.
+  await expect(page.locator(".pz-print .pz-extra")).toHaveCount(4);
+  await expect(page.locator(".pz-print .pz-gap")).toHaveCount(1);
+  await jump(page, 0);
+  await expect(pz).toHaveAttribute("data-state", "rest");
 });
 
 test("phone: the trace bar steps aside on the hero and returns with the page", async ({ page }) => {
@@ -447,9 +463,9 @@ test("the verdict voids the cross-model gap and links to options, sources and re
   await expect(page.getByRole("heading", { name: "What to say to the customer" })).toBeInViewport({ timeout: 5000 });
 });
 
-test("the TV switches on from standby and sections scan in when reached", async ({ page }) => {
+test("the poster is ready at once and sections scan in when reached", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".tv")).toHaveAttribute("data-ready", "1", { timeout: 15000 });
+  await expect(page.locator(".pz")).toHaveAttribute("data-ready", "1", { timeout: 5000 });
   const line = page.locator(".foot-line");
   await line.scrollIntoViewIfNeeded();
   await expect(line).toHaveClass(/\bin\b/);
@@ -480,7 +496,7 @@ test("a pending recheck locks both starts and replaces old calls with new usage"
   await page.getByRole("button",{name:"Recheck all sources"}).click();
   await page.getByRole("button",{name:"Recheck now"}).click();
   try {
-    await expect(page.locator(".tv button.primary")).toBeDisabled();
+    await expect(page.locator(".pz button.primary")).toBeDisabled();
     await expect(page.locator(".check button.primary")).toBeDisabled();
   } finally { release(); }
   await expect(page.locator(".trace .usage")).toContainText("77");
@@ -563,7 +579,7 @@ test("the reviewed recording replays with its original time, history credits and
     if (r.method() === "POST" && u.pathname === "/api/cases") posts++;
   });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-55-recorded");
+  await page.getByRole("radiogroup", { name: "Example case" }).getByRole("radio", { name: "TCL 55P7L vs 55P6L (recorded)" }).click();
   await page.getByRole("button", { name: "Run the example: TCL 55P7L vs 55P6L (recorded)" }).click();
   await expect(page.getByText("Different TV.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
@@ -578,8 +594,32 @@ test("the reviewed recording replays with its original time, history credits and
   await expect(trace.locator(".usage")).toContainText("102");
   await expect(trace.locator(".usage-now")).toContainText("0 credits");
   await expect(page.getByRole("button", { name: "Recheck all sources" })).toBeDisabled();
+  // What Olostep read: each page to the model and price it supplied, then the same-model offer.
+  const read = page.locator(".ol");
+  await expect(read.getByRole("heading", { name: "What Olostep read" })).toBeVisible();
+  await expect(read).toContainText("Recorded run, 12 Dec, 20:51 PKT. 10 calls.");
+  await expect(read.locator(".ol-line")).toHaveCount(3);
+  await expect(read.locator(".ol-line").nth(0)).toContainText("lahorecentre.com");
+  await expect(read.locator(".ol-line").nth(0)).toContainText("Rs 161,500");
+  await expect(read.locator(".ol-line").nth(1)).toContainText("Rs 124,500");
+  await expect(read.locator(".ol-line").nth(2)).toContainText("shandaarbuy.pk");
+  await expect(read.locator(".ol-same")).toHaveCount(1);
+  await expect(read.locator(".ol-same-gap")).toHaveText("Rs 4,500");
+  await expect(read.locator(".ol-same")).toContainText("Not an approved adjustment");
+  // The disputed character keeps its amber mark in the ledger and in the quotes.
+  await expect(read.locator(".ol-line").nth(0).locator(".mcode-mark")).toHaveText("7");
+  await read.locator(".ol-line").nth(1).getByRole("button", { name: /Quotes/ }).click();
+  await expect(page.getByRole("dialog").locator(".mcode-mark").first()).toHaveText("6");
+  await page.keyboard.press("Escape");
   expect(posts).toBe(1);
   expect(outside).toEqual([]);
+});
+
+test("the illustrative example never claims an Olostep read", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Run the example: / }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
+  await expect(page.locator(".ol")).toHaveCount(0);
 });
 
 test("the 98C7K recording shows a same-model case held for review, with stock left open", async ({ page }) => {
@@ -589,7 +629,7 @@ test("the 98C7K recording shows a same-model case held for review, with stock le
     if (!["127.0.0.1", "localhost"].includes(h)) outside.push(h);
   });
   await page.goto("/");
-  await page.getByRole("combobox", { name: "Example case" }).selectOption("tcl-98-recorded");
+  await page.getByRole("radiogroup", { name: "Example case" }).getByRole("radio", { name: "TCL 98C7K same model (recorded)" }).click();
   await page.getByRole("button", { name: "Run the example: TCL 98C7K same model (recorded)" }).click();
   await expect(page.getByText("Same model.", { exact: true })).toBeVisible({ timeout: 20000 });
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 21:39 PKT, replayed.");
@@ -613,28 +653,15 @@ test("the hero reaches the recorded check and market intelligence in one tap", a
   await expect(page.locator(".banner")).toContainText("Recorded run from 12 Dec, 20:51 PKT, replayed.");
 });
 
-test("the one-digit story scrubs to the example's two paths and labels its prices", async ({ page }) => {
-  await page.goto("/");
-  const story = page.locator(".story");
-  const end = await story.evaluate((el) => (el as HTMLElement).offsetTop + (el as HTMLElement).offsetHeight - innerHeight);
-  await page.evaluate((y) => {
-    const s = (window as unknown as { __mkSmooth?: { scrollTo: (y: number, o: object) => void } }).__mkSmooth;
-    if (s) s.scrollTo(y, { immediate: true, force: true });
-    else scrollTo(0, y);
-  }, end);
-  await expect(story).toHaveAttribute("data-stage", "3");
-  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
-  await expect(story.locator(".st-stage").getByText("Keep this model")).toBeVisible();
-  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
-  await expect(story.getByText(/Saved reference prices from the bundled example/)).toBeVisible();
-});
-
-test("with reduced motion the story is a plain, complete page", async ({ page }) => {
+test("the power-on never blocks: the example runs during it, and reduced motion skips it", async ({ page }) => {
+  await page.goto("/", { waitUntil: "commit" });
+  // Clicked straight away, while the screen is still waking up.
+  await page.getByRole("button", { name: "Run the example", exact: true }).click();
+  await expect(page.getByText("Different TV.", { exact: true })).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const story = page.locator(".story");
-  await story.scrollIntoViewIfNeeded();
-  await expect(story.locator(".st-count")).toHaveText("Rs 37,000");
-  await expect(story.locator(".st-stage").getByText("The showroom TV")).toBeVisible();
-  await expect(story.locator(".st-stage").getByText("Stay near budget")).toBeVisible();
+  await page.reload();
+  const running = await page.evaluate(() =>
+    document.getAnimations().filter((a) => (a.effect as KeyframeEffect | null)?.target?.closest?.(".pz")).length,
+  );
+  expect(running).toBe(0);
 });

@@ -67,9 +67,11 @@ test("keyboard moves through rows and the panel follows",async({page})=>{
  await page.getByLabel("Open reports").setInputFiles(synthetic());
  const first=page.getByRole("button",{pressed:true}).filter({hasText:/^\d{2}[A-Z]\d/});
  await first.focus();
- const before=await page.locator("aside h2").textContent();
+ // Rows are offers, so the panel follows the offer: same TV and another seller, or the next TV.
+ const offer=page.locator("aside [data-role=theirs]");
+ const before=(await page.locator("aside h2").textContent())!+(await offer.textContent());
  await page.keyboard.press("ArrowDown");
- await expect(page.locator("aside h2")).not.toHaveText(before!);
+ await expect.poll(async()=>(await page.locator("aside h2").textContent())!+(await offer.textContent())).not.toBe(before);
  await expect(page.locator(":focus")).toHaveAttribute("aria-pressed","true");
  await page.keyboard.press("End");
  await expect(page.locator(":focus")).toBeInViewport();
@@ -108,7 +110,26 @@ test("98C7K keeps the recording and the later follow-up apart",async({page})=>{
  await expect(aside.locator("[data-role=theirs]")).toContainText("Stock unknown");
  await expect(aside).toContainText("Later observation · 13 Dec, 02:17 PKT");
  await expect(aside).toContainText("The recording above still shows stock unknown.");
+ // The exception changes the next step, stated as conditional on a fresh read.
+ await expect(aside).toContainText("If it holds: this offer cannot be matched.");
+ // Our listing read out of stock, so only their stock is still open.
+ await expect(aside).toContainText("Not checked yet: their stock, exact variant");
  await expect(aside).toContainText("No adjustment approved");
+ await expect(aside.getByRole("button",{name:"Copy for manager"})).toBeInViewport({ratio:1});
+});
+
+test("offers are grouped under their TV, with seller-level rows and counts",async({page})=>{
+ await page.setViewportSize({width:1366,height:768});
+ await page.goto("/market");
+ await page.getByLabel("Open reports").setInputFiles(synthetic());
+ const group=page.locator("tbody").filter({has:page.getByRole("rowheader",{name:/^85C8L/})});
+ await expect(group.getByRole("rowheader")).toContainText("3 offers");
+ await expect(group.getByRole("button",{name:/^85C8L at /})).toHaveCount(3);
+ await group.getByRole("button",{name:/^85C8L at Shophive/}).click();
+ await expect(page.locator("aside h2")).toContainText("85C8L");
+ await expect(page.locator("aside [data-role=theirs]")).toContainText("Shophive");
+ await page.getByRole("searchbox").fill("85C8L");
+ await expect(page.getByText(/^3 of 84 comparisons$/)).toBeVisible();
 });
 
 test("the six-digit price gap stays together on laptops and small phones",async({page})=>{

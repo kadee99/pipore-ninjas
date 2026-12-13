@@ -37,13 +37,25 @@ const FILTERS: [Filter, string][] = [
 const verdict = (p: Pair) => (p.gap > 0 ? "Retailer lower" : p.gap < 0 ? "Our price lower" : "Equal prices");
 
 /* Later public observations, kept beside (never merged into) the recording they follow. */
-const LATER: Record<string, { at: string; text: string; href: string }> = {
+const LATER: Record<string, { at: string; text: string; href: string; then: string }> = {
   "98C7K@ledmart.pk": {
     at: "13 Dec, 02:17 PKT",
-    text: "A later one-credit follow-up read “Currently Out of Stock” on the same LED Mart page at the same Rs 1,140,000. The recording above still shows stock unknown.",
+    text: "Same page, same Rs 1,140,000, now “Currently Out of Stock”. The recording above still shows stock unknown.",
     href: "https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7660201535",
+    then: "this offer cannot be matched. Confirm with a fresh read first.",
   },
 };
+
+/** What no saved reading can confirm, so a manager checks it before any review. */
+function open_checks({ home, rival }: Pair) {
+  return [
+    !(rival.stock === "in_stock" || rival.stock === "out_of_stock") && "their stock",
+    !(home.stock === "in_stock" || home.stock === "out_of_stock") && "our stock",
+    "exact variant",
+    "dealer authorization",
+    "cash and promotion terms",
+  ].filter(Boolean) as string[];
+}
 const RESEARCH: Record<string, string> = {
   "85C8L": "https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7656689527",
   "98C7K": "https://github.com/kadee99/pipore-ninjas/pull/9",
@@ -158,6 +170,7 @@ function Detail({
     ...[home, rival].map((o) => [seller(o.site), pkr(o.price), stockLabel(o), when(o), o.url].join(" · ")),
     verdict(pair) + " · " + pkr(Math.abs(gap)) + " observed difference",
     action(pair),
+    "Not checked yet: " + open_checks(pair).join(", ") + ".",
     "No adjustment approved.",
   ].join("\n");
   return (
@@ -193,13 +206,21 @@ function Detail({
         <h3>Next step</h3>
         <p>{action(pair)}</p>
       </div>
+      <p className={s.checks}>
+        <b>Not checked yet:</b> {open_checks(pair).join(", ")}.
+      </p>
       {later && (
         <div className={s.later}>
-          <b>Later observation · {later.at}</b>
+          <b>
+            Later observation · {later.at}{" "}
+            <a href={later.href} target="_blank" rel="noreferrer">
+              Follow-up <External />
+            </a>
+          </b>
           <p>{later.text}</p>
-          <a href={later.href} target="_blank" rel="noreferrer">
-            Follow-up report <External />
-          </a>
+          <p className={s.then}>
+            <b>If it holds:</b> {later.then}
+          </p>
         </div>
       )}
       <div className={s.actions}>
@@ -251,7 +272,14 @@ export default function Board({ samples }: { samples: Listing[] }) {
   const matches = (p: Pair) =>
     (p.home.model + " " + p.rival.site + " " + seller(p.rival.site)).toLowerCase().includes(needle) &&
     (filter === "All" || filter === verdict(p) || (filter === "In stock" && p.rival.stock === "in_stock"));
-  const shown = pairs.filter(matches);
+  // One TV, several offers: rows are grouped under their model, biggest observed gap first.
+  const groups = useMemo(() => {
+    const m = new Map<string, Pair[]>();
+    for (const p of pairs.filter(matches)) m.set(p.home.model, [...(m.get(p.home.model) ?? []), p]);
+    return [...m.entries()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pairs, needle, filter]);
+  const shown = groups.flatMap(([, list]) => list);
   const active = shown.find((p) => key(p) === id) ?? shown[0];
   const lower = pairs.filter((p) => p.gap > 0);
   const listings = all.filter((o) => (o.model + " " + o.site + " " + seller(o.site)).toLowerCase().includes(needle));
@@ -438,7 +466,9 @@ export default function Board({ samples }: { samples: Listing[] }) {
                 <table className={s.table}>
                   <thead>
                     <tr>
-                      <th scope="col">Model</th>
+                      <th scope="col">
+                        <span className="sr-only">Model</span>
+                      </th>
                       <th scope="col">Retailer</th>
                       <th scope="col" className={s.num}>
                         Ours
@@ -450,43 +480,63 @@ export default function Board({ samples }: { samples: Listing[] }) {
                       <th scope="col">Their stock</th>
                     </tr>
                   </thead>
-                  <tbody onKeyDown={onRowsKey}>
-                    {shown.map((p, r) => {
-                      const on = !!active && key(p) === key(active);
-                      return (
-                        <tr key={key(p)} data-on={on || undefined} style={{ "--r": r } as React.CSSProperties}>
-                          <td className={s.modelCell}>
-                            <button
-                              type="button"
-                              ref={(el) => {
-                                if (el) rowRefs.current.set(key(p), el);
-                                else rowRefs.current.delete(key(p));
-                              }}
-                              aria-pressed={on}
-                              tabIndex={on || (!active && p === shown[0]) ? 0 : -1}
-                              aria-label={`${p.home.model} at ${seller(p.rival.site)}, ${verdict(p).toLowerCase()}${p.gap ? " by " + pkr(Math.abs(p.gap)) : ""}`}
-                              onClick={() => choose(p, narrow())}
-                            >
-                              {p.home.model}
-                            </button>
-                            <span className={s.size}>{inches(p.home.model)}″</span>
-                          </td>
-                          <td className={s.seller}>
-                            {seller(p.rival.site)}
-                            <small>{p.rival.site}</small>
-                          </td>
-                          <td className={s.num}>{amount(p.home.price)}</td>
-                          <td className={s.num}>{amount(p.rival.price)}</td>
-                          <td>
-                            <Delta p={p} />
-                          </td>
-                          <td>
-                            <Stock o={p.rival} />
-                          </td>
+                  {groups.map(([model, list]) => {
+                    const lowest = list.filter((p) => p.gap > 0).length;
+                    return (
+                      <tbody key={model} onKeyDown={onRowsKey} className={s.group}>
+                        <tr className={s.groupHead}>
+                          <th scope="rowgroup" colSpan={6}>
+                            <div className={s.groupBar}>
+                              <span className={s.groupModel}>{model}</span>
+                              <span className={s.size}>{inches(model)}″</span>
+                              <span className={s.groupOurs}>
+                                Ours <b>Rs {amount(list[0].home.price)}</b>
+                              </span>
+                              <span className={s.groupCount}>
+                                {list.length} {list.length === 1 ? "offer" : "offers"}
+                                {lowest ? `, ${lowest} lower` : ""}
+                              </span>
+                            </div>
+                          </th>
                         </tr>
-                      );
-                    })}
-                  </tbody>
+                        {list.map((p) => {
+                          const r = shown.indexOf(p);
+                          const on = !!active && key(p) === key(active);
+                          return (
+                            <tr key={key(p)} data-on={on || undefined} style={{ "--r": r } as React.CSSProperties}>
+                              <td className={s.modelCell}>
+                                <button
+                                  type="button"
+                                  ref={(el) => {
+                                    if (el) rowRefs.current.set(key(p), el);
+                                    else rowRefs.current.delete(key(p));
+                                  }}
+                                  aria-pressed={on}
+                                  tabIndex={on || (!active && p === shown[0]) ? 0 : -1}
+                                  aria-label={`${p.home.model} at ${seller(p.rival.site)}, ${verdict(p).toLowerCase()}${p.gap ? " by " + pkr(Math.abs(p.gap)) : ""}`}
+                                  onClick={() => choose(p, narrow())}
+                                >
+                                  {p.home.model}
+                                </button>
+                              </td>
+                              <td className={s.seller}>
+                                {seller(p.rival.site)}
+                                <small>{p.rival.site}</small>
+                              </td>
+                              <td className={s.num}>{amount(p.home.price)}</td>
+                              <td className={s.num}>{amount(p.rival.price)}</td>
+                              <td>
+                                <Delta p={p} />
+                              </td>
+                              <td>
+                                <Stock o={p.rival} />
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    );
+                  })}
                 </table>
                 {!shown.length && (
                   <p className={s.empty}>

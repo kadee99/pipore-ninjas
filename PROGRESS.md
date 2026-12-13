@@ -259,3 +259,16 @@ Reviewed Ahmad’s follow-up and issued the [frontend brief](https://github.com/
 ### 13 Dec · Whole-site motion pass on #12 (Ahmad + Claude)
 
 Ahmad asked, with Karem present, for the full site to go further than the board, and lifted the no-dependency limit for this pass. On `feat/showroom-final`: kinetic headlines with a pointer lens, a custom cursor on fine pointers, page transitions to and from Market intelligence, Lenis smooth scroll on the desk (not on /market, off for reduced motion and touch), film grain, and a pinned one-digit story above the footer that scrubs 55P7L into 55P6L, counts the Rs 37,000 gap and shows both paths (Rs 4,500 and Rs 3,000). The story uses the bundled example's saved reference prices and says so on screen. Reduced motion gets a static, complete version. The software-renderer TV now glides to the centre during the dive. One new dependency: `lenis`. Parser, server, scanner, fixtures, API and shared code are unchanged. Typecheck, 26 unit tests, build and 47/47 Playwright passed with live mode off. No provider calls. Next owner: Codex/Karem to review and merge #12, then record.
+
+### 13 Dec · Signature pass ready for review in #13 (Ahmad + Claude)
+
+Karem's creative brief ([#1](https://github.com/kadee99/pipore-ninjas/issues/1#issuecomment-7661500417)) is implemented on `feat/matchkaro-signature` (PR [#13](https://github.com/kadee99/pipore-ninjas/pull/13)), branched from main `48566ca`.
+
+- **Opening.** The site now opens on a poster in plain DOM and SVG, with no WebGL. Our 55P7L glows on the TV glass and the customer's 55P6L rests on the shelf as a clear printed label. Both carry an amber mark on the fourth character. Scrolling lifts the label into registration over the glass; scrolling back lifts it off.
+- **Recorded verdict.** The 20:51 PKT recording adds "What Olostep read", a ledger from each page to the model and price it supplied, with the tool, the time and the quotes. It also shows the ShandaarBuy 55P7L offer as a Rs 4,500 observed difference.
+- **Market.** Offers are grouped by TV. The panel lists open checks, and the 98C7K follow-up's effect on the next step is shown conditionally.
+- **Removed:** the 3D TV, the bottom story, smooth scrolling and the custom cursor, plus the `three` and `lenis` dependencies.
+
+Server, parser, scanner, fixtures, API and calculations are unchanged. With live mode off: typecheck passed, 26 unit tests, the build, and 49/49 Playwright. No provider calls. The demo click path in [docs/demo.md](docs/demo.md) has been updated. Next owner: Karem/Codex, to review, merge and rehearse on the recording laptop. Main remains the fallback.
+
+Round two on #13, at Ahmad's request: the poster now powers on in about two seconds, with controls working throughout and no animation under reduced motion. The glass, label and shelf got material detail. The example cases became printed shelf tickets, with keyboard support. Software-rendered scrolling measured 60 fps. Typecheck passed, 26 unit tests, the build, and 50/50 Playwright. No provider calls.
